@@ -18531,7 +18531,7 @@ MonoBehaviour:
   delayBetweenPanels: 1
   continuePrompt: {fileID: 987564662}
   continuePromptDelay: 1
-  skipIntroForDebug: 0
+  skipIntroForDebug: 1
 --- !u!1001 &446103252
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -75172,55 +75172,55 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: a079c9614d2787040952d5b9dc81f9cf, type: 2}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.32067826
+      value: 0.35252163
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.32067826
+      value: 0.35252163
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.32067826
+      value: 0.35252163
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 27.3
+      value: 26.45
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 23.1
+      value: 23.23
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -36.16
+      value: -36.29
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.29666203
+      value: 0.34125328
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.06680872
+      value: 0.06828788
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.9490855
+      value: -0.93347263
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.082249396
+      value: 0.08667094
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 11.289
+      value: 12.03
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -145.735
+      value: -140.26
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: -4.563
+      value: -4.007
       objectReference: {fileID: 0}
     - target: {fileID: 4855295159669035809, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_ConstrainProportionsScale
@@ -75229,6 +75229,18 @@ PrefabInstance:
     - target: {fileID: 5200155180339775899, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
       propertyPath: m_Name
       value: MountainOrnamentalColumn_01
+      objectReference: {fileID: 0}
+    - target: {fileID: 8023137797830961375, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.69
+      objectReference: {fileID: 0}
+    - target: {fileID: 8023137797830961375, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.36
+      objectReference: {fileID: 0}
+    - target: {fileID: 8023137797830961375, guid: 62c05d8ad3c2c0245a62e31cbcc23faf, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
