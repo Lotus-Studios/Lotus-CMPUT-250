@@ -53,6 +53,7 @@ public class DialogueSystem : MonoBehaviour
     [SerializeField] private GameObject ChoiceButton; //This is a prefab instanced multiple times
     [SerializeField] private GameObject choiceButtonContainer;
     [SerializeField] private Sprite empty;
+    [SerializeField] private ChoiceResponsePopup cPop;
     private OrbitCamera cameraOrbit;
     #endregion
     #region Data Containers
@@ -163,11 +164,47 @@ public class DialogueSystem : MonoBehaviour
         isActive = false;
         tallyScore += choice.tallyValue;
 
-        //Clear all old dialogue buttons
+        //Clear all old dialogue buttons and send notification based on tally score
         foreach(Transform child in choiceButtonContainer.transform)
         {
             Destroy(child.gameObject);
         }
+        var choices = currentDialogue.choices;
+        if(choices.Count == 3)
+        {
+            DialogueChoice acc = new DialogueChoice();
+            DialogueChoice avd = new DialogueChoice();
+            DialogueChoice rej = new DialogueChoice();
+            var max = 0;
+            var min = 0;
+            foreach(DialogueChoice c in choices)
+            {
+                if(c.tallyValue > max)
+                {
+                    acc = c;
+                    max = c.tallyValue;
+                }
+                if(c.tallyValue < min)
+                {
+                    rej = c;
+                    min = c.tallyValue;
+                }
+                if(c.tallyValue < max && c.tallyValue > min) avd = c;
+            }
+            if(choice == acc)
+            {
+                cPop.activate();
+            }
+            else if (choice == rej)
+            {
+                cPop.activate();
+            }
+            else if (choice == avd)
+            {
+                cPop.activate();
+            }
+        }
+        
 
         //Initiate chosen Dialogue
         if (idDialogue.Keys.Contains(choice.nextDialogueID))
