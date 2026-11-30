@@ -18934,10 +18934,10 @@ MonoBehaviour:
   - {fileID: 602119187}
   - {fileID: 1130701090}
   - {fileID: 994559912}
-  delayBetweenPanels: 1
+  delayBetweenPanels: 0.8
   continuePrompt: {fileID: 987564662}
   continuePromptDelay: 1
-  skipIntroForDebug: 1
+  skipIntroForDebug: 0
 --- !u!1001 &446103252
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -37108,8 +37108,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 14.252157, y: 1.8066932, z: 10.22641}
-  m_Center: {x: 2.1518266, y: 0.40334624, z: 2.1364837}
+  m_Size: {x: 14.252157, y: 1.8066932, z: 9.916237}
+  m_Center: {x: 2.1518202, y: 0.40334624, z: 2.291565}
 --- !u!1001 &816912848
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -70163,7 +70163,7 @@ PrefabInstance:
       objectReference: {fileID: 171814181}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: mainMenuBypass
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2196380444821733785, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -74804,8 +74804,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 9.774591, y: 1.8066932, z: 10.101594}
-  m_Center: {x: -0.15989916, y: 0.40334624, z: 2.1989288}
+  m_Size: {x: 9.774591, y: 1.8066932, z: 9.826528}
+  m_Center: {x: -0.15989484, y: 0.40334624, z: 2.3364625}
 --- !u!1001 &1644168086
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -98282,7 +98282,7 @@ PrefabInstance:
       objectReference: {fileID: 148616692}
     - target: {fileID: 778268004761609835, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: useDebugSpawn
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 778268004761609835, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: airAcceleration
