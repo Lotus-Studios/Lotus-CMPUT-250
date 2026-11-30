@@ -147,7 +147,7 @@ public class DialogueSystem : MonoBehaviour
         //Create buttons for each option
         List<DialogueChoice> choices = dlg.choices;
         Dictionary<int, string> tallyResponse = new Dictionary<int, string>();
-        string[] response = { "Acceptance", "Avoidance", "Rejection" };
+        string[] response = { "Seedlin considers what Lotus said.", "Seedlin ignores Lotus’s advice.", "Seedlin remains stubborn." };
         if (choices.Count == 3)
         {
             DialogueChoice minC = choices[0];
