@@ -146,16 +146,24 @@ public class DialogueSystem : MonoBehaviour
         progressDialogueButtonEnabled = false;
         //Create buttons for each option
         List<DialogueChoice> choices = dlg.choices;
-        Dictionary<DialogueChoice, string> choiceResponse = new Dictionary<DialogueChoice, string>();
-        
+        Dictionary<int, string> tallyResponse = new Dictionary<int, string>();
+        string[] response = { "Acceptance", "Avoidance", "Rejection" };
         if (choices.Count == 3)
         {
-            Debug.Log("Started");
-            var sorted = choices.OrderByDescending(c => c.tallyValue).ToList();
-            string[] response = { "Acceptance", "Avoidance", "Rejection" };
+            DialogueChoice minC = choices[0];
+            DialogueChoice maxC = choices[0];
+            DialogueChoice midC = choices[0];
 
-            for (int i = 0; i < sorted.Count; i++)
-                choiceResponse[sorted[i]] = response[i];
+            for (int i = 0; i < choices.Count; i++)
+            {
+                if(choices[i].tallyValue > maxC.tallyValue) maxC = choices[i];
+                if(choices[i].tallyValue < minC.tallyValue) minC = choices[i];
+                if(choices[i].tallyValue < maxC.tallyValue && choices[i].tallyValue > minC.tallyValue) midC = choices[i];
+            }
+            
+            tallyResponse[minC.tallyValue] = response[2];
+            tallyResponse[midC.tallyValue] = response[1];
+            tallyResponse[maxC.tallyValue] = response[0];            
         }
 
         foreach(DialogueChoice choice in choices)
@@ -163,11 +171,10 @@ public class DialogueSystem : MonoBehaviour
             Debug.Log($"Creating button for {choice.buttonText}.");
             DialogueButton newChoiceButton = Instantiate(ChoiceButton, choiceButtonContainer.transform).GetComponent<DialogueButton>();
             newChoiceButton.setChoice(choice);
-            newChoiceButton.setResponse(choiceResponse[choice]);
             //Adding listener to each button for unique choice
             newChoiceButton.GetComponent<Button>().onClick.AddListener(() => {
                 makeChoice(choice);
-                cPop.setText(newChoiceButton.getResponse());
+                cPop.setText(tallyResponse[choice.tallyValue]);
                 cPop.activate();
                 });
         }

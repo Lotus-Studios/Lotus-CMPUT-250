@@ -19,6 +19,4 @@ public class DialogueButton : MonoBehaviour
 
     public DialogueChoice getChoice() { return choice; }
     
-    public string getResponse() { return response; }
-    public void setResponse(string txt) { response = txt; }
 }

@@ -170,7 +170,7 @@ namespace Narrative
         private void specialSetTextbox(string name)
         {
             UnityEngine.UI.Image textboxImage = gameObject.GetComponent<UnityEngine.UI.Image>();
-            Debug.Log("Current Image: ", textboxImage);
+            //Debug.Log("Current Image: ", textboxImage);
             if(name == "Seedlin")
             {
                 textboxImage.sprite = textboxLeft;
