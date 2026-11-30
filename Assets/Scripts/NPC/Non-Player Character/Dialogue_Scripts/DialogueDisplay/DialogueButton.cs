@@ -9,6 +9,7 @@ public class DialogueButton : MonoBehaviour
 {   
     [SerializeField] private TextMeshProUGUI text;
     private DialogueChoice choice;
+    private string response;
 
     public void setChoice(DialogueChoice newChoice)
     {
@@ -16,5 +17,8 @@ public class DialogueButton : MonoBehaviour
         text.text = choice.buttonText;
     }
 
+    public DialogueChoice getChoice() { return choice; }
     
+    public string getResponse() { return response; }
+    public void setResponse(string txt) { response = txt; }
 }

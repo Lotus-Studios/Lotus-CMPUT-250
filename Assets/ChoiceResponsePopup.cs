@@ -21,7 +21,6 @@ public class ChoiceResponsePopup : MonoBehaviour
         {
             gameObject.SetActive(false);
         }
-        activate();
     }
 
     // Update is called once per frame
@@ -44,6 +43,7 @@ public class ChoiceResponsePopup : MonoBehaviour
     public void setText(string txt)
     {
         text = txt;
+        textDisplay.text = text;
     }
 
     public void activate()

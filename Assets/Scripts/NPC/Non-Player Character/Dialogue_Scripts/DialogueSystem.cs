@@ -146,14 +146,33 @@ public class DialogueSystem : MonoBehaviour
         progressDialogueButtonEnabled = false;
         //Create buttons for each option
         List<DialogueChoice> choices = dlg.choices;
+        Dictionary<DialogueChoice, string> choiceResponse = new Dictionary<DialogueChoice, string>();
+        
+        if (choices.Count == 3)
+        {
+            Debug.Log("Started");
+            var sorted = choices.OrderByDescending(c => c.tallyValue).ToList();
+            string[] response = { "Acceptance", "Avoidance", "Rejection" };
+
+            for (int i = 0; i < sorted.Count; i++)
+                choiceResponse[sorted[i]] = response[i];
+        }
+
         foreach(DialogueChoice choice in choices)
         {
             Debug.Log($"Creating button for {choice.buttonText}.");
             DialogueButton newChoiceButton = Instantiate(ChoiceButton, choiceButtonContainer.transform).GetComponent<DialogueButton>();
             newChoiceButton.setChoice(choice);
+            newChoiceButton.setResponse(choiceResponse[choice]);
             //Adding listener to each button for unique choice
-            newChoiceButton.GetComponent<Button>().onClick.AddListener(() => makeChoice(choice));
+            newChoiceButton.GetComponent<Button>().onClick.AddListener(() => {
+                makeChoice(choice);
+                cPop.setText(newChoiceButton.getResponse());
+                cPop.activate();
+                });
         }
+
+        
     }
     //Called on button press, starts the next dialogue based on the passed in choice
     public void makeChoice(DialogueChoice choice)
@@ -163,49 +182,12 @@ public class DialogueSystem : MonoBehaviour
         Debug.Log($"Made choice {choice.buttonText}");
         isActive = false;
         tallyScore += choice.tallyValue;
-
-        //Clear all old dialogue buttons and send notification based on tally score
-        foreach(Transform child in choiceButtonContainer.transform)
+        
+        foreach (Transform child in choiceButtonContainer.transform)
         {
             Destroy(child.gameObject);
         }
-        var choices = currentDialogue.choices;
-        if(choices.Count == 3)
-        {
-            DialogueChoice acc = new DialogueChoice();
-            DialogueChoice avd = new DialogueChoice();
-            DialogueChoice rej = new DialogueChoice();
-            var max = 0;
-            var min = 0;
-            foreach(DialogueChoice c in choices)
-            {
-                if(c.tallyValue > max)
-                {
-                    acc = c;
-                    max = c.tallyValue;
-                }
-                if(c.tallyValue < min)
-                {
-                    rej = c;
-                    min = c.tallyValue;
-                }
-                if(c.tallyValue < max && c.tallyValue > min) avd = c;
-            }
-            if(choice == acc)
-            {
-                cPop.activate();
-            }
-            else if (choice == rej)
-            {
-                cPop.activate();
-            }
-            else if (choice == avd)
-            {
-                cPop.activate();
-            }
-        }
         
-
         //Initiate chosen Dialogue
         if (idDialogue.Keys.Contains(choice.nextDialogueID))
         {
