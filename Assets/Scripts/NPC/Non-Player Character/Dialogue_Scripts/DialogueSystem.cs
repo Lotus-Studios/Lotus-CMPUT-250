@@ -217,11 +217,21 @@ public class DialogueSystem : MonoBehaviour
         //updateDialogueBox();
         if (isActive)
         {
+            if (dialogueBox.IsOpen)
+            {
+                dialogueBox.UpdateText();
+            }
+            
             if (Input.GetKeyDown(KeyCode.E) && progressDialogueButtonEnabled)
             {
+                
                 if (dialogueBox.isEndOfText())
                 {
                     progressDialogue();
+                }
+                else
+                {
+                    dialogueBox.CheckInput();
                 }
             }
         }

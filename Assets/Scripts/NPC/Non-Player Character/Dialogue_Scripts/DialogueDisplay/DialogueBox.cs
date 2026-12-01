@@ -53,8 +53,8 @@ namespace Narrative
             if (isOpen)
             {
                 //Update state
-                CheckInput();
-                UpdateText();
+                //CheckInput();
+                //UpdateText();
             }
             //Debug.Log($"Current title {nameLabel.text}");
         }
@@ -62,10 +62,10 @@ namespace Narrative
         /// <summary>
         /// Checks player input during frame update
         /// </summary>
-        private void CheckInput()
+        public void CheckInput()
         {
             //Input for advancing textbox
-            if (Input.GetKeyDown(KeyCode.E) && currentCharacter != 0) //Removing currentCharacter != 0 will make it so that the text skips to end immediately (due to GetKeyDown being still true after changing to new line)
+            if (currentCharacter != 0) //Removing currentCharacter != 0 will make it so that the text skips to end immediately (due to GetKeyDown being still true after changing to new line)
             {
                 if (isEndOfText())
                 {
@@ -82,7 +82,7 @@ namespace Narrative
         /// <summary>
         /// Advances per character text.
         /// </summary>
-        private void UpdateText(bool forceUpdate = false)
+        public void UpdateText(bool forceUpdate = false)
         {
             if (currentCharacter < textLength || forceUpdate) //force update if we need to skip to end of line but still trigger a refresh for the label
             {
