@@ -5,7 +5,7 @@ using TMPro;
 
 public class ChoiceResponsePopup : MonoBehaviour
 {
-    [SerializeField] private string text;
+    [SerializeField] private string text = "";
     [SerializeField] private TMP_Text textDisplay;
     [SerializeField] private float hangTime = 1.0f;
     [SerializeField] private Animation anim;
@@ -21,6 +21,7 @@ public class ChoiceResponsePopup : MonoBehaviour
         {
             gameObject.SetActive(false);
         }
+        DialogueSystem.Instance.dialogueFinished.AddListener(activate);
     }
 
     // Update is called once per frame
@@ -35,6 +36,7 @@ public class ChoiceResponsePopup : MonoBehaviour
             else
             {
                 active = false;
+                text = "";
                 anim.Play(fadeOut);
             }
         }
@@ -48,6 +50,8 @@ public class ChoiceResponsePopup : MonoBehaviour
 
     public void activate()
     {
+        if(text == "") return;
+
         anim.Play(fadeIn);
         active = true;
         remainingTime = hangTime;

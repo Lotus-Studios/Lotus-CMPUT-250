@@ -175,7 +175,6 @@ public class DialogueSystem : MonoBehaviour
             newChoiceButton.GetComponent<Button>().onClick.AddListener(() => {
                 makeChoice(choice);
                 cPop.setText(tallyResponse[choice.tallyValue]);
-                cPop.activate();
                 });
         }
 
