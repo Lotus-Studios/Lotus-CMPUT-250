@@ -155,20 +155,18 @@ public class DialogueSystem : MonoBehaviour
         string[] response = { "Seedlin considers what Lotus said.", "Seedlin ignores Lotus’s advice.", "Seedlin remains stubborn." };
         if (choices.Count == 3)
         {
-            DialogueChoice minC = choices[0];
-            DialogueChoice maxC = choices[0];
-            DialogueChoice midC = choices[0];
-
-            for (int i = 0; i < choices.Count; i++)
+            var tallyScores = new List<int>();
+            foreach(DialogueChoice choice in choices)
             {
-                if(choices[i].tallyValue > maxC.tallyValue) maxC = choices[i];
-                if(choices[i].tallyValue < minC.tallyValue) minC = choices[i];
-                if(choices[i].tallyValue < maxC.tallyValue && choices[i].tallyValue > minC.tallyValue) midC = choices[i];
+                tallyScores.Add(choice.tallyValue);
             }
+
+            tallyScores.Sort();
+            tallyScores.Reverse();
             
-            tallyResponse[minC.tallyValue] = response[2];
-            tallyResponse[midC.tallyValue] = response[1];
-            tallyResponse[maxC.tallyValue] = response[0];            
+            tallyResponse[tallyScores[2]] = response[2];
+            tallyResponse[tallyScores[1]] = response[1];
+            tallyResponse[tallyScores[0]] = response[0]; 
         }
 
         firstChoiceButton = null;
@@ -195,6 +193,7 @@ public class DialogueSystem : MonoBehaviour
             }
         }
     }
+
     //Called on button press, starts the next dialogue based on the passed in choice
     public void makeChoice(DialogueChoice choice)
     {
