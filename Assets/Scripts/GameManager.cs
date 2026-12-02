@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 public class GameManager : MonoBehaviour
 {
@@ -18,8 +19,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private MainMenu mainMenu;
     [SerializeField] private GameMenu gameMenu;
     [SerializeField] private Canvas hudCanvas;
+    [SerializeField] private GameObject firstMainMenuButton;
+    [SerializeField] private GameObject firstGameMenuButton;
 
     private PlayerController player;
+    private InputHandler inputHandler;
     // Start is called before the first frame update
 
     void Awake()
@@ -34,6 +38,8 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        inputHandler = FindAnyObjectByType<InputHandler>();
+
         foreach (GameObject pl in GameObject.FindGameObjectsWithTag("Player"))
         {
              if(pl.GetComponent<PlayerController>() != null)
@@ -129,13 +135,12 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Keyboard.current == null) return;
         if (mainMenu == null || gameMenu == null) return;
 
-        bool tabPressed = Keyboard.current.tabKey.wasPressedThisFrame;
+        bool pausePressed = inputHandler != null && inputHandler.PausePressedThisFrame();
         bool isDialogueActive = DialogueSystem.Instance != null && DialogueSystem.Instance.getIsActive();
 
-        if (tabPressed && !mainMenu.gameObject.activeSelf && !isDialogueActive)
+        if (pausePressed && !mainMenu.gameObject.activeSelf && !isDialogueActive)
         {
             if (gameMenu.gameObject.activeSelf)
             {
@@ -144,6 +149,14 @@ public class GameManager : MonoBehaviour
             else
             {
                 PauseGame();
+            }
+        }
+
+        if (mainMenu.gameObject.activeSelf && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && Gamepad.current != null)
+        {
+            if (Gamepad.current.leftStick.ReadValue().sqrMagnitude > 0.1f || Gamepad.current.dpad.ReadValue().sqrMagnitude > 0.1f)
+            {
+                EventSystem.current.SetSelectedGameObject(firstMainMenuButton);
             }
         }
     }
@@ -266,6 +279,10 @@ public class GameManager : MonoBehaviour
     private void showMainMenu()
     {
         mainMenu.gameObject.SetActive(true);
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
     public void hideGameMenu()
     {
@@ -274,6 +291,11 @@ public class GameManager : MonoBehaviour
     private void showGameMenu()
     {
         gameMenu.gameObject.SetActive(true);
+        if (EventSystem.current != null && firstGameMenuButton != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+            EventSystem.current.SetSelectedGameObject(firstGameMenuButton);
+        }
     }
 
     public void hideHUD()

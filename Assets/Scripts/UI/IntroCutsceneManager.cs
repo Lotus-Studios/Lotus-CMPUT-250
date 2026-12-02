@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.InputSystem;
 using UnityEngine;
 
 public class IntroCutsceneManager : MonoBehaviour
@@ -15,7 +16,12 @@ public class IntroCutsceneManager : MonoBehaviour
     private bool isPlaying = false;
     [SerializeField] private bool skipIntroForDebug = false;
     private bool hasPlayedIntro = false;
+    private InputHandler inputHandler;
 
+    private void Start()
+    {
+        inputHandler = FindAnyObjectByType<InputHandler>();
+    }
     public void PlayIntro()
     {
         if (isPlaying) return;
@@ -71,7 +77,7 @@ public class IntroCutsceneManager : MonoBehaviour
             }
                 yield return new WaitForSecondsRealtime(continuePromptDelay);
                 continuePrompt.SetActive(true); //Enable the bobbing icon
-                yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.E)); //Wait for e to be pressed
+                yield return new WaitUntil(() => inputHandler != null && inputHandler.AdvancePressedThisFrame()); //Wait for e or A/X for controllers
                 continuePrompt.SetActive(false); //Disable the bobbing icon
 
 
