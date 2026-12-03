@@ -75,16 +75,17 @@ public class LotusNPC : MonoBehaviour
     private void afterDeathBark()
     {
         saidBarkThisLife = true;
+        if (BarkList == null || barkIndex < 0 || barkIndex >= BarkList.Count) return;
         BarkSystem.Instance.bark(gameObject, BarkList[barkIndex], 6, barkOffset);
     }
 
     private void setNewDeathBark()
     {
         //Dont change barks if dying before hearing the first dielaogue
-        if(!doneFirstDialogue) return;
+        if (!doneFirstDialogue || BarkList == null || BarkList.Count == 0) return;
 
         saidBarkThisLife = false;
-        if(barkIndex < BarkList.Count - 1)
+        if (barkIndex < BarkList.Count - 1)
         {
             barkIndex++;
         }
@@ -132,10 +133,12 @@ public class LotusNPC : MonoBehaviour
         }
         
         doneFirstDialogue = true;
+        Debug.Log($"[LotusNPC] doFirstDialogue fired on {gameObject.name}");
 
         //Manage re enabling player movement
         void reenablePlayerMovementAndInvokeEnd()
-        { 
+        {
+            if (tempDialogueTarget != null) Destroy(tempDialogueTarget.gameObject);
             playerController.canMove = true;
             finishedFirstDialogue.Invoke();
             DialogueSystem.Instance.dialogueFinished.RemoveListener(reenablePlayerMovementAndInvokeEnd);
@@ -158,6 +161,20 @@ public class LotusNPC : MonoBehaviour
     public void resetDoneFirstDialogue()
     {
         doneFirstDialogue = false;
+    }
+
+    public void ResetForNewRun()
+    {
+        doneFirstDialogue = false;
+        if (forcedDialogueCollider != null) forcedDialogueCollider.enabled = true;
+        Debug.Log($"[LotusNPC] ResetForNewRun called on {gameObject.name}");
+        barkIndex = -1;
+        saidBarkThisLife = true;
+        hide();
+        if (dummy != null)
+        {
+            dummy.ResetMe();
+        }
     }
     public LotusGuruFloatingDummy getDummy()
     {

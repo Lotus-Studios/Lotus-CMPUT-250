@@ -67,6 +67,7 @@ public class PlayerController : MonoBehaviour
     public List<float> waterLevelHistory = new List<float>();
     public float startWaterLevel;
     private float pendingWaterLevel;
+    private bool pendingRunReset = false;
 
     [Header("Movement Settings")]
     [SerializeField] private float maxSpeed = 7f;
@@ -134,7 +135,7 @@ public class PlayerController : MonoBehaviour
     private float lastGroundedTime;
     // since characterController keeps returning true when hugging a wall. Now player will only be considered grounded if their last grounded time is < 0.05 and isGrounded 
     // => means it recalculates it every time its called
-    public bool IsGrounded => characterController.isGrounded && (Time.time - lastGroundedTime < 0.05f);
+    public bool IsGrounded => characterController.isGrounded && (Time.time - lastGroundedTime < Mathf.Max(0.05f, Time.deltaTime * 2f));
 
     public bool canMove = false;
 
@@ -378,6 +379,20 @@ public class PlayerController : MonoBehaviour
         float beforeMoveY = transform.position.y;
         Vector3 motion = horizontalVelocity + (Vector3.up * verticalVelocity);
         characterController.Move(motion * Time.deltaTime);
+
+        // Fallback ground check 
+        if (characterController.isGrounded && Time.time - lastGroundedTime >= 0.05f)
+        {
+            float castRadius = characterController.radius * 0.85f;
+            Vector3 sphereOrigin = transform.position + characterController.center + Vector3.down * (characterController.height * 0.5f - characterController.radius);
+            if (Physics.SphereCast(sphereOrigin, castRadius, Vector3.down, out RaycastHit groundHit, characterController.skinWidth + 0.15f, groundLayer, QueryTriggerInteraction.Ignore))
+            {
+                if (groundHit.normal.y >= 0.5f)
+                {
+                    lastGroundedTime = Time.time;
+                }
+            }
+        }
 
         float actualDeltaY = transform.position.y - beforeMoveY;
         float expectedDeltaY = verticalVelocity * Time.deltaTime;
@@ -677,6 +692,13 @@ public class PlayerController : MonoBehaviour
         Collectible.ResetAllCollectibles(); //Static method to reset positions of collected collectibles
         if (orbitCamera != null) orbitCamera.ResetCamera();
         canMove = true;
+
+        if (pendingRunReset)
+        {
+            pendingRunReset = false;
+            runReset.Invoke();
+        }
+
         playerTeleported.Invoke();
     }
 
@@ -749,20 +771,25 @@ public class PlayerController : MonoBehaviour
             activeWater.SetLevelSpeed(false, false);
         }
 
-        if (doFade)
-        {
-            canMove = false;
-            ScreenFadeToBlack.Instance.FadeAndRespawn(this, startPosition);
-        }
-
         Collectible.ResetAllForNewRun();
-        runReset.Invoke();
 
         bankedCollectibleCount = 0;
 
         if (collectibleCountText != null)
         {
             collectibleCountText.text = bankedCollectibleCount.ToString().Replace('0', 'O');
+        }
+
+        pendingRunReset = true;
+
+        if (doFade)
+        {
+            canMove = false;
+            ScreenFadeToBlack.Instance.FadeAndRespawn(this, startPosition);
+        }
+        else
+        {
+            teleport(startPosition);
         }
     }
 
