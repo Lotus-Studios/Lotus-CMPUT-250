@@ -211,6 +211,7 @@ public class CutsceneManager : MonoBehaviour
     {
         goodCam.deactivate();
         drownAnim.deactivate();
+        lotusBloomAnimationHandler.SetActive(false);
         playerSprite.enabled = true;
         player.canMove = true;
         GameManager.Instance.showHUD();
