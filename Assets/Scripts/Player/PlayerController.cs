@@ -129,6 +129,9 @@ public class PlayerController : MonoBehaviour
 
     [Header("Visual Effects")]
     [SerializeField] private TrailRenderer speedTrail;
+    [SerializeField] private ParticleSystem runningParticles;
+[SerializeField] private float minParticleSpeed = 0.5f;
+ 
 
     private float verticalVelocity;
     private Vector3 horizontalVelocity;
@@ -437,7 +440,37 @@ public class PlayerController : MonoBehaviour
             lastExternalVelocity = Vector3.zero;
         }
         hasExternalMovement = false;
+        UpdateRunningParticles();
     }
+
+
+
+
+    private void UpdateRunningParticles()
+    {
+        if (runningParticles == null) return;
+
+        bool shouldEmit = canMove && IsGrounded && horizontalVelocity.magnitude > minParticleSpeed; //If player is on the ground and moving
+
+        if (shouldEmit)
+        {
+            if (!runningParticles.isEmitting)
+            {
+                runningParticles.Play();
+            }
+        }
+        else
+        {
+            if (runningParticles.isEmitting)
+            {
+                runningParticles.Stop(
+                    true,
+                    ParticleSystemStopBehavior.StopEmitting
+                );
+            }
+        }
+    }
+
 
     // buffers jump input, called when player presses jump
     public void Jump()
