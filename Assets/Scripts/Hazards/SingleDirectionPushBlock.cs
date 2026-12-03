@@ -45,12 +45,6 @@ public class SingleDirectionPushBlock : MonoBehaviour
         startPosition = new Vector3(0, 0, inWallZDistance);
         targetPosition = new Vector3(0, 0, extendedZDistance);
         ResetBlock();
-
-        PlayerController player = FindObjectOfType<PlayerController>();
-        if (player != null)
-        {
-            player.runReset.AddListener(ResetBlock);
-        }
     }
 
     void Update()

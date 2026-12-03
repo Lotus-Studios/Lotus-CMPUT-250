@@ -393,11 +393,6 @@ public class DialogueSystem : MonoBehaviour
         }  
     }
 
-    public void resetTallyScore()
-    {
-        tallyScore = 0;
-    }
-
     //Returns if the player is elligible for the good ending.
     public bool hasGoodEnding() { return tallyScore > goodEndingMinTallyScore; }
 }

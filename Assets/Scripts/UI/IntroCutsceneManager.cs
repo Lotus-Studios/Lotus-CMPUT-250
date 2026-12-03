@@ -26,15 +26,14 @@ public class IntroCutsceneManager : MonoBehaviour
     {
         if (isPlaying) return;
 
-        
-        if (skipIntroForDebug || hasPlayedIntro)// Skip if debugging or the intro has already played.
+        if (skipIntroForDebug || GameManager.hasPlayedComic)// Skip if debugging or the intro has already played.
         {
             GameManager.Instance.GoToGame();
             return;
         }
 
         isPlaying = true;
-        hasPlayedIntro = true;
+        GameManager.hasPlayedComic = true;
 
         // Make sure all pages start hidden.
         foreach (GameObject page in pages)

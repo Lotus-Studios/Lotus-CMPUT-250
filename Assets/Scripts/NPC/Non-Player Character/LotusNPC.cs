@@ -133,7 +133,6 @@ public class LotusNPC : MonoBehaviour
         }
         
         doneFirstDialogue = true;
-        Debug.Log($"[LotusNPC] doFirstDialogue fired on {gameObject.name}");
 
         //Manage re enabling player movement
         void reenablePlayerMovementAndInvokeEnd()
@@ -158,24 +157,6 @@ public class LotusNPC : MonoBehaviour
         sprite.color = defaultColor;
     }
 
-    public void resetDoneFirstDialogue()
-    {
-        doneFirstDialogue = false;
-    }
-
-    public void ResetForNewRun()
-    {
-        doneFirstDialogue = false;
-        if (forcedDialogueCollider != null) forcedDialogueCollider.enabled = true;
-        Debug.Log($"[LotusNPC] ResetForNewRun called on {gameObject.name}");
-        barkIndex = -1;
-        saidBarkThisLife = true;
-        hide();
-        if (dummy != null)
-        {
-            dummy.ResetMe();
-        }
-    }
     public LotusGuruFloatingDummy getDummy()
     {
         return dummy;

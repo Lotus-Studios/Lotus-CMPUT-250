@@ -53,6 +53,7 @@ public class PlayerController : MonoBehaviour
     [Header("Debug Spawn")]
     [SerializeField] private bool useDebugSpawn = false;
     [SerializeField] private Transform debugSpawnPoint;
+    private static bool hasUsedDebugSpawn = false;
 
     [Header("Respawn Point")]
     public Vector3 currentCheckpointPosition;
@@ -67,7 +68,6 @@ public class PlayerController : MonoBehaviour
     public List<float> waterLevelHistory = new List<float>();
     public float startWaterLevel;
     private float pendingWaterLevel;
-    private bool pendingRunReset = false;
 
     [Header("Movement Settings")]
     [SerializeField] private float maxSpeed = 7f;
@@ -91,7 +91,7 @@ public class PlayerController : MonoBehaviour
 
     private float timeGrounded = 0f;
     private float currentChain = 0f;
-    private bool wasGrounded = false;
+    private bool wasGrounded = true;
 
     [Header("Surface Properties")]
     public float surfaceFrictionMultiplier = 1f;
@@ -141,7 +141,6 @@ public class PlayerController : MonoBehaviour
 
     #region Events
     public UnityEvent playerTeleported;
-    public UnityEvent runReset;
     #endregion
 
     void Start()
@@ -164,8 +163,9 @@ public class PlayerController : MonoBehaviour
         currentCheckpointPosition = transform.position;
         startPosition = transform.position;
 
-        if (useDebugSpawn && debugSpawnPoint != null)
+        if (useDebugSpawn && !hasUsedDebugSpawn && debugSpawnPoint != null)
         {
+            hasUsedDebugSpawn = true; // couldnt test the drowning ending without doing the entire game otherwise lol
             characterController.enabled = false;
             transform.position = debugSpawnPoint.position;
             characterController.enabled = true;
@@ -693,12 +693,6 @@ public class PlayerController : MonoBehaviour
         if (orbitCamera != null) orbitCamera.ResetCamera();
         canMove = true;
 
-        if (pendingRunReset)
-        {
-            pendingRunReset = false;
-            runReset.Invoke();
-        }
-
         playerTeleported.Invoke();
     }
 
@@ -751,45 +745,25 @@ public class PlayerController : MonoBehaviour
     }
 
     // reset ALL progress, make sure to add confirmation for this and the previous checkpoint one
-    public void ResetAll(bool doFade = true)
+    public void ResetAll()
     {
-        checkpointHistory.Clear();
-        waterLevelHistory.Clear();
-        speedHistory.Clear();
-
-        horizontalVelocity = Vector3.zero;
-        verticalVelocity = 0f;
-        lastExternalVelocity = Vector3.zero;
-        hasExternalMovement = false;
-
-        currentCheckpointPosition = startPosition;
-        currentWaterLevel = startWaterLevel;
-        pendingWaterLevel = startWaterLevel;
-
-        if (activeWater != null)
-        {
-            activeWater.SetLevelSpeed(false, false);
-        }
-
-        Collectible.ResetAllForNewRun();
-
-        bankedCollectibleCount = 0;
-
-        if (collectibleCountText != null)
-        {
-            collectibleCountText.text = bankedCollectibleCount.ToString().Replace('0', 'O');
-        }
-
-        pendingRunReset = true;
-
-        if (doFade)
+        ScreenFadeToBlack fade = ScreenFadeToBlack.Instance;
+        if (fade != null)
         {
             canMove = false;
-            ScreenFadeToBlack.Instance.FadeAndRespawn(this, startPosition);
+
+            void onBlack()
+            {
+                fade.beginWaitOnBlack.RemoveListener(onBlack);
+                GameManager.Instance.ReloadScene(true);
+            }
+
+            fade.beginWaitOnBlack.AddListener(onBlack);
+            fade.BasicFade();
         }
         else
         {
-            teleport(startPosition);
+            GameManager.Instance.ReloadScene(true);
         }
     }
 
