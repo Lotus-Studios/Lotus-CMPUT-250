@@ -53,6 +53,8 @@ public class CutsceneManager : MonoBehaviour
         _instance = this;
         //Disable the bad ending respawn camera.
         //badEndRespawnCamera.enabled = false;
+        if (scrBlack == null) scrBlack = ScreenFadeToBlack.Instance;
+        if (water == null) water = FindObjectOfType<RisingWater>();
 
         //Making lotus do his final dialogue after the player has been in the pool for a bit.
         //Also linking the end cutscene to the lotus NPC finishing his dialogue.
@@ -151,7 +153,6 @@ public class CutsceneManager : MonoBehaviour
             player.canMove = false;
             playerSprite.enabled = false;
 
-            player.ResetAll(false);
             if (water != null)
             {
                 // tried with lerping and a huge number but that doesnt work as fade to black pauses the timer, so its instant now and this seems to work
@@ -162,7 +163,6 @@ public class CutsceneManager : MonoBehaviour
                 // Forces UpdateSubmergedObjects() to run based on the new position
                 water.ResetMe(player.startWaterLevel);
             }
-            player.teleport(player.currentCheckpointPosition);
             drownAnim.activate();
             drownAnim.finishedAnimation.AddListener(onDrownFinished);
         }
@@ -195,28 +195,20 @@ public class CutsceneManager : MonoBehaviour
         void finishCutscene()
         {
             scrBlack.beginWaitOnBlack.RemoveListener(finishCutscene);
-
-            respawnAnim.deactivate();
-
-            player.teleport(player.currentCheckpointPosition);
-
-            playerSprite.enabled = true;
-            GameManager.Instance.showHUD();
-            GameManager.Instance.resetGame();
-            player.canMove = true;
+            GameManager.Instance.ReloadScene(true);
         }
     }
 
     private void transitionToCredits()
     {
-        goodCam.deactivate();
-        drownAnim.deactivate();
-        lotusBloomAnimationHandler.SetActive(false);
-        playerSprite.enabled = true;
-        player.canMove = true;
-        GameManager.Instance.showHUD();
-        GameManager.Instance.resetGame();
-        GameManager.Instance.GoToMainMenu();
+        scrBlack.beginWaitOnBlack.AddListener(reloadToMenu);
+        scrBlack.BasicFade();
+
+        void reloadToMenu()
+        {
+            scrBlack.beginWaitOnBlack.RemoveListener(reloadToMenu);
+            GameManager.Instance.ReloadScene(false);
+        }
     }
 
     public bool inCutscene() { return _inCutscene; }

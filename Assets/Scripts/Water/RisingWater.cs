@@ -103,7 +103,7 @@ public class RisingWater : MonoBehaviour
 
     private void RegisterPrefabUnit(Transform root)
     {
-        if (root.CompareTag("Player") || root.CompareTag("MainCamera")) return;
+        if (root.CompareTag("Player") || root.CompareTag("MainCamera") || root.GetComponentInChildren<LotusNPC>(true) != null) return;
 
         int debrisLayer = LayerMask.NameToLayer("Debris");
         if (root.gameObject.layer == debrisLayer) return;
@@ -197,8 +197,20 @@ public class RisingWater : MonoBehaviour
         targetRiseLevel = targetY;
         currentRiseSpeed = riseSpeed;
 
-        allowedToMove = false; 
-        isRisingToCheckpoint = true;
+        allowedToMove = false;
+
+        if (riseSpeed >= 1000f)
+        {
+            Vector3 pos = transform.position;
+            pos.y = targetY;
+            transform.position = pos;
+            isRisingToCheckpoint = false;
+        }
+        else
+        {
+            isRisingToCheckpoint = true;
+        }
+
         UpdateSubmergedObjects();
     }
 

@@ -53,6 +53,7 @@ public class PlayerController : MonoBehaviour
     [Header("Debug Spawn")]
     [SerializeField] private bool useDebugSpawn = false;
     [SerializeField] private Transform debugSpawnPoint;
+    private static bool hasUsedDebugSpawn = false;
 
     [Header("Respawn Point")]
     public Vector3 currentCheckpointPosition;
@@ -90,7 +91,7 @@ public class PlayerController : MonoBehaviour
 
     private float timeGrounded = 0f;
     private float currentChain = 0f;
-    private bool wasGrounded = false;
+    private bool wasGrounded = true;
 
     [Header("Surface Properties")]
     public float surfaceFrictionMultiplier = 1f;
@@ -134,13 +135,12 @@ public class PlayerController : MonoBehaviour
     private float lastGroundedTime;
     // since characterController keeps returning true when hugging a wall. Now player will only be considered grounded if their last grounded time is < 0.05 and isGrounded 
     // => means it recalculates it every time its called
-    public bool IsGrounded => characterController.isGrounded && (Time.time - lastGroundedTime < 0.05f);
+    public bool IsGrounded => characterController.isGrounded && (Time.time - lastGroundedTime < Mathf.Max(0.05f, Time.deltaTime * 2f));
 
     public bool canMove = false;
 
     #region Events
     public UnityEvent playerTeleported;
-    public UnityEvent runReset;
     #endregion
 
     void Start()
@@ -163,8 +163,9 @@ public class PlayerController : MonoBehaviour
         currentCheckpointPosition = transform.position;
         startPosition = transform.position;
 
-        if (useDebugSpawn && debugSpawnPoint != null)
+        if (useDebugSpawn && !hasUsedDebugSpawn && debugSpawnPoint != null)
         {
+            hasUsedDebugSpawn = true; // couldnt test the drowning ending without doing the entire game otherwise lol
             characterController.enabled = false;
             transform.position = debugSpawnPoint.position;
             characterController.enabled = true;
@@ -378,6 +379,20 @@ public class PlayerController : MonoBehaviour
         float beforeMoveY = transform.position.y;
         Vector3 motion = horizontalVelocity + (Vector3.up * verticalVelocity);
         characterController.Move(motion * Time.deltaTime);
+
+        // Fallback ground check 
+        if (characterController.isGrounded && Time.time - lastGroundedTime >= 0.05f)
+        {
+            float castRadius = characterController.radius * 0.85f;
+            Vector3 sphereOrigin = transform.position + characterController.center + Vector3.down * (characterController.height * 0.5f - characterController.radius);
+            if (Physics.SphereCast(sphereOrigin, castRadius, Vector3.down, out RaycastHit groundHit, characterController.skinWidth + 0.15f, groundLayer, QueryTriggerInteraction.Ignore))
+            {
+                if (groundHit.normal.y >= 0.5f)
+                {
+                    lastGroundedTime = Time.time;
+                }
+            }
+        }
 
         float actualDeltaY = transform.position.y - beforeMoveY;
         float expectedDeltaY = verticalVelocity * Time.deltaTime;
@@ -677,6 +692,7 @@ public class PlayerController : MonoBehaviour
         Collectible.ResetAllCollectibles(); //Static method to reset positions of collected collectibles
         if (orbitCamera != null) orbitCamera.ResetCamera();
         canMove = true;
+
         playerTeleported.Invoke();
     }
 
@@ -729,40 +745,25 @@ public class PlayerController : MonoBehaviour
     }
 
     // reset ALL progress, make sure to add confirmation for this and the previous checkpoint one
-    public void ResetAll(bool doFade = true)
+    public void ResetAll()
     {
-        checkpointHistory.Clear();
-        waterLevelHistory.Clear();
-        speedHistory.Clear();
-
-        horizontalVelocity = Vector3.zero;
-        verticalVelocity = 0f;
-        lastExternalVelocity = Vector3.zero;
-        hasExternalMovement = false;
-
-        currentCheckpointPosition = startPosition;
-        currentWaterLevel = startWaterLevel;
-        pendingWaterLevel = startWaterLevel;
-
-        if (activeWater != null)
-        {
-            activeWater.SetLevelSpeed(false, false);
-        }
-
-        if (doFade)
+        ScreenFadeToBlack fade = ScreenFadeToBlack.Instance;
+        if (fade != null)
         {
             canMove = false;
-            ScreenFadeToBlack.Instance.FadeAndRespawn(this, startPosition);
+
+            void onBlack()
+            {
+                fade.beginWaitOnBlack.RemoveListener(onBlack);
+                GameManager.Instance.ReloadScene(true);
+            }
+
+            fade.beginWaitOnBlack.AddListener(onBlack);
+            fade.BasicFade();
         }
-
-        Collectible.ResetAllForNewRun();
-        runReset.Invoke();
-
-        bankedCollectibleCount = 0;
-
-        if (collectibleCountText != null)
+        else
         {
-            collectibleCountText.text = bankedCollectibleCount.ToString().Replace('0', 'O');
+            GameManager.Instance.ReloadScene(true);
         }
     }
 

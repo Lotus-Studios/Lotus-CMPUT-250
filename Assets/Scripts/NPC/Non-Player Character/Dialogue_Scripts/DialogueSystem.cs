@@ -7,6 +7,8 @@ using UnityEngine;
 using UnityEngine.Analytics;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class DialogueSystem : MonoBehaviour
 {
@@ -55,6 +57,8 @@ public class DialogueSystem : MonoBehaviour
     [SerializeField] private Sprite empty;
     [SerializeField] private ChoiceResponsePopup cPop;
     private OrbitCamera cameraOrbit;
+    private InputHandler inputHandler;
+    private GameObject firstChoiceButton = null;
     #endregion
     #region Data Containers
     //Used to make the dictionary below
@@ -91,6 +95,7 @@ public class DialogueSystem : MonoBehaviour
         loadAudio();
 
         cameraOrbit = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<OrbitCamera>();
+        inputHandler = FindAnyObjectByType<InputHandler>();
     }
 
     //Starts a dialogue based in the input string
@@ -150,36 +155,45 @@ public class DialogueSystem : MonoBehaviour
         string[] response = { "Seedlin considers what Lotus said.", "Seedlin ignores Lotus’s advice.", "Seedlin remains stubborn." };
         if (choices.Count == 3)
         {
-            DialogueChoice minC = choices[0];
-            DialogueChoice maxC = choices[0];
-            DialogueChoice midC = choices[0];
-
-            for (int i = 0; i < choices.Count; i++)
+            var tallyScores = new List<int>();
+            foreach(DialogueChoice choice in choices)
             {
-                if(choices[i].tallyValue > maxC.tallyValue) maxC = choices[i];
-                if(choices[i].tallyValue < minC.tallyValue) minC = choices[i];
-                if(choices[i].tallyValue < maxC.tallyValue && choices[i].tallyValue > minC.tallyValue) midC = choices[i];
+                tallyScores.Add(choice.tallyValue);
             }
+
+            tallyScores.Sort();
+            tallyScores.Reverse();
             
-            tallyResponse[minC.tallyValue] = response[2];
-            tallyResponse[midC.tallyValue] = response[1];
-            tallyResponse[maxC.tallyValue] = response[0];            
+            tallyResponse[tallyScores[2]] = response[2];
+            tallyResponse[tallyScores[1]] = response[1];
+            tallyResponse[tallyScores[0]] = response[0]; 
         }
 
-        foreach(DialogueChoice choice in choices)
+        firstChoiceButton = null;
+
+        foreach (DialogueChoice choice in choices)
         {
             Debug.Log($"Creating button for {choice.buttonText}.");
             DialogueButton newChoiceButton = Instantiate(ChoiceButton, choiceButtonContainer.transform).GetComponent<DialogueButton>();
+            if (firstChoiceButton == null) firstChoiceButton = newChoiceButton.gameObject;
             newChoiceButton.setChoice(choice);
             //Adding listener to each button for unique choice
             newChoiceButton.GetComponent<Button>().onClick.AddListener(() => {
                 makeChoice(choice);
                 cPop.setText(tallyResponse[choice.tallyValue]);
-                });
+            });
         }
 
-        
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+            if (inputHandler != null && inputHandler.LastInputWasGamepad && firstChoiceButton != null)
+            {
+                EventSystem.current.SetSelectedGameObject(firstChoiceButton);
+            }
+        }
     }
+
     //Called on button press, starts the next dialogue based on the passed in choice
     public void makeChoice(DialogueChoice choice)
     {
@@ -220,8 +234,10 @@ public class DialogueSystem : MonoBehaviour
             {
                 dialogueBox.UpdateText();
             }
+
+            bool advancePressed = inputHandler != null && inputHandler.AdvancePressedThisFrame();
             
-            if (Input.GetKeyDown(KeyCode.E) && progressDialogueButtonEnabled)
+            if (advancePressed && progressDialogueButtonEnabled)
             {
                 
                 if (dialogueBox.isEndOfText())
@@ -375,11 +391,6 @@ public class DialogueSystem : MonoBehaviour
             Dialogue newDia = DialogueParser.ParseDialogue(rawTxt.ToString());
             idDialogue[newDia.getID()] = newDia;
         }  
-    }
-
-    public void resetTallyScore()
-    {
-        tallyScore = 0;
     }
 
     //Returns if the player is elligible for the good ending.

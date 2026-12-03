@@ -20,6 +20,8 @@ public class ScreenFadeToBlack : MonoBehaviour
     [SerializeField] private float fadeDuration = 0.4f;
     [SerializeField] private float waitOnBlackDuration = 0.4f;
 
+    public static bool startBlackOnLoad = false;
+
     private CanvasGroup canvasGroup;
     private float timer = 0f;
 
@@ -47,6 +49,15 @@ public class ScreenFadeToBlack : MonoBehaviour
         }
         _instance = this;
         canvasGroup = GetComponent<CanvasGroup>();
+
+        if (startBlackOnLoad)
+        {
+            startBlackOnLoad = false;
+            canvasGroup.alpha = 1f;
+            timer = 0f;
+            currentPurpose = FadePurpose.BasicFade;
+            currentState = FadeState.WaitingOnBlack;
+        }
     }
 
     // Fade and resets the player, use for deaths and such
