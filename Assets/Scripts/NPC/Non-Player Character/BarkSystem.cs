@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class BarkSystem : MonoBehaviour
 {
@@ -44,5 +45,10 @@ public class BarkSystem : MonoBehaviour
         newBark.getTextDisplay().transform.position += offset;
         newBark.getTextDisplay().gameObject.SetActive(false);
         Debug.Log($"Instancing new bark at {parent.transform.position}");
+    }
+
+    public void movingBark()
+    {
+        
     }
 }

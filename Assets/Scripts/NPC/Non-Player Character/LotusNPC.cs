@@ -33,6 +33,7 @@ public class LotusNPC : MonoBehaviour
 
     [SerializeField] private bool FocusPlayer = false;
     [SerializeField] private float FocusPlayerVerticalOffset = -2.5f;
+    [SerializeField] private float barkTriggerDistance = 4f;
 
     public UnityEvent finishedFirstDialogue;
     // Start is called before the first frame update
@@ -67,7 +68,7 @@ public class LotusNPC : MonoBehaviour
     }
     void Update()
     {
-        if (!saidBarkThisLife && (Vector3.Distance(player.transform.position, transform.position) < 4))
+        if (!saidBarkThisLife && (Vector3.Distance(player.transform.position, transform.position) < barkTriggerDistance))
         {
             afterDeathBark();
         }

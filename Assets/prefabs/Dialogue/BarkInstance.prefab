@@ -307,7 +307,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: Test Text
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 64aaaacabcca72e4ea1882b1960f2203, type: 2}
   m_sharedMaterial: {fileID: -5540106950771394135, guid: 64aaaacabcca72e4ea1882b1960f2203, type: 2}
@@ -334,7 +334,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 32.55
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -726,7 +726,8 @@ GameObject:
   m_Component:
   - component: {fileID: 387001193705555132}
   - component: {fileID: 369192920816366880}
-  - component: {fileID: 3857153251496445900}
+  - component: {fileID: 1484354862224729390}
+  - component: {fileID: 5741907143702691109}
   m_Layer: 0
   m_Name: BarkInstance
   m_TagString: Untagged
@@ -797,7 +798,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &3857153251496445900
+--- !u!114 &1484354862224729390
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -806,9 +807,30 @@ MonoBehaviour:
   m_GameObject: {fileID: 3746715876316057437}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39b26cc06465bc64d8749ff41397ab95, type: 3}
+  m_Script: {fileID: 11500000, guid: 7d60b5f557a86344abeb270fa129311d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  textDisplay: {fileID: 4236994783282802651}
+  text: Bark Instance
+  totalDuration: 1
+  scaleInSpeed: 0.25
+  anim: {fileID: 5741907143702691109}
+--- !u!111 &5741907143702691109
+Animation:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3746715876316057437}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Animation: {fileID: 0}
+  m_Animations:
+  - {fileID: 7400000, guid: 3d79b79f5acbc5d459794b95aee5c060, type: 2}
+  m_WrapMode: 0
+  m_PlayAutomatically: 1
+  m_AnimatePhysics: 0
+  m_CullingType: 0
 --- !u!1 &4248811643047561768
 GameObject:
   m_ObjectHideFlags: 0
@@ -1142,9 +1164,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4708921947579295997}
-  - component: {fileID: 2319816119073456406}
   m_Layer: 0
-  m_Name: ScalableContent
+  m_Name: Frame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1164,28 +1185,12 @@ Transform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 5236841769371917471}
-  - {fileID: 5486646419271931838}
-  - {fileID: 4375139537587656169}
   - {fileID: 1285298460220943923}
   - {fileID: 625139976978439712}
+  - {fileID: 5486646419271931838}
+  - {fileID: 4375139537587656169}
   m_Father: {fileID: 387001193705555132}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2319816119073456406
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6814032574758128509}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d60b5f557a86344abeb270fa129311d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  textDisplay: {fileID: 4236994783282802651}
-  text: Bark Instance
-  totalDuration: 4
-  scaleIncreaseRate: 5
 --- !u!1 &7421454249443151997
 GameObject:
   m_ObjectHideFlags: 0
