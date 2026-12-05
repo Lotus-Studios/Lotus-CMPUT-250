@@ -1007,15 +1007,15 @@ PrefabInstance:
       objectReference: {fileID: 1024422503}
     - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
       propertyPath: barkOffset.x
-      value: -2.44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
       propertyPath: barkOffset.y
-      value: -1.51
+      value: -1.4
       objectReference: {fileID: 0}
     - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
       propertyPath: barkOffset.z
-      value: -1.28
+      value: -2
       objectReference: {fileID: 0}
     - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
       propertyPath: firstDialogue
@@ -6178,9 +6178,21 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1024422503}
     - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
+      propertyPath: barkOffset.y
+      value: -1.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
+      propertyPath: barkOffset.z
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
       propertyPath: playerDrowning
       value: 
       objectReference: {fileID: 3906974563277171460}
+    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
+      propertyPath: barkTriggerDistance
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
       propertyPath: finishedFirstDialogue.m_PersistentCalls.m_Calls.Array.size
       value: 0
@@ -18659,18 +18671,18 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 426794730}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 4.8341656}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 894751091}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -1.4352093, y: -50.196934}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
 --- !u!223 &426794733
 Canvas:
   m_ObjectHideFlags: 0
@@ -18680,7 +18692,7 @@ Canvas:
   m_GameObject: {fileID: 426794730}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 2
+  m_RenderMode: 0
   m_Camera: {fileID: 0}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
@@ -18689,7 +18701,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -19162,7 +19174,7 @@ MonoBehaviour:
   delayBetweenPanels: 0.8
   continuePrompt: {fileID: 987564662}
   continuePromptDelay: 1
-  skipIntroForDebug: 0
+  skipIntroForDebug: 1
 --- !u!1001 &446103252
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23554,6 +23566,18 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1024422503}
     - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
+      propertyPath: barkOffset.x
+      value: -1.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
+      propertyPath: barkOffset.y
+      value: -1.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
+      propertyPath: barkOffset.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
       propertyPath: firstDialogue
       value: 
       objectReference: {fileID: 4900000, guid: 31be2b12e33d3964c9108c5d0ba6220f, type: 3}
@@ -23566,44 +23590,8 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[0]
-      value: 'Slow down, the mountain isn''t going anywhere. Probably. '
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[1]
-      value: 'I think you''re a little lower than you planned. '
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[2]
-      value: 'Well, that certainly didn''t go as planned. But most things don''t. '
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[3]
-      value: 'I think you were supposed to keep going up. '
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[4]
-      value: 'I admire your determination! Your landing technique, less so. '
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[5]
-      value: 'At least you''re getting to know the mountain. '
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[6]
-      value: 'I see you''ve discovered a very efficient way down. '
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[7]
-      value: Gravity seems just as committed as you are.
-      objectReference: {fileID: 0}
-    - target: {fileID: 4898553815996156563, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
-      propertyPath: BarkList.Array.data[8]
-      value: 'Keep trying. You''ll get it. '
+      propertyPath: barkTriggerDistance
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 6657525610790432124, guid: f9aec0e86a7980b4aa868b57c308514b, type: 3}
       propertyPath: m_Name
@@ -71013,7 +71001,7 @@ PrefabInstance:
       objectReference: {fileID: 171814181}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: mainMenuBypass
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: firstGameMenuButton
@@ -99715,15 +99703,15 @@ PrefabInstance:
       objectReference: {fileID: 148616697}
     - target: {fileID: 4110488211125639098, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 31.6
+      value: 19.717186
       objectReference: {fileID: 0}
     - target: {fileID: 4110488211125639098, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 135.7
+      value: 63.956783
       objectReference: {fileID: 0}
     - target: {fileID: 4110488211125639098, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -12.3
+      value: -41.128315
       objectReference: {fileID: 0}
     - target: {fileID: 7840407818517787168, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: m_Name

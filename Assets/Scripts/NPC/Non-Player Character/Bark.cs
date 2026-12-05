@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using TMPro;
 
+
 public class Bark : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI textDisplay;
@@ -17,7 +18,11 @@ public class Bark : MonoBehaviour
     [SerializeField] private float scaleInSpeed = 0.25f;
 
     [SerializeField] Animation anim;
-    private string animName = "BarkScaleIn";
+    private string animName = "BarkScaleIn"; 
+
+    [SerializeField] private GameObject canvasItems;
+
+    private Vector3 worldSpacePosition = new Vector3();
 
     
     // Start is called before the first frame update
@@ -27,12 +32,14 @@ public class Bark : MonoBehaviour
         remainingDuration = totalDuration;
         anim[animName].speed = scaleInSpeed;
         anim.Play(animName);
+        //canvasItems = transform.GetChild(0).gameObject;
+        //Debug.Log(canvasItems);
     }
 
     // Update is called once per frame
     void Update()
     {
-        Debug.Log(remainingDuration);
+        //Debug.Log(remainingDuration);
         switch (state)
         {
             case State.ScalingIn:
@@ -55,6 +62,12 @@ public class Bark : MonoBehaviour
                 if (!anim.isPlaying) Destroy(gameObject);
                 break;
         }
+        
+        //canvasItems.transform.position = Camera.main.WorldToScreenPoint(worldSpacePosition);
+        //var ciPos = canvasItems.transform.position;
+        //canvasItems.transform.position = new Vector3(ciPos.x, ciPos.y, 0);
+        //canvasItems.transform.localRotation = Quaternion.;
+        transform.position = Camera.main.WorldToScreenPoint(worldSpacePosition);
     }
 
 
@@ -68,6 +81,11 @@ public class Bark : MonoBehaviour
 
         totalDuration = dur; 
         }
+    
+    public void setWorldSpacePosition(Vector3 pos)
+    {
+        worldSpacePosition = pos;
+    }
     
     public TextMeshProUGUI getTextDisplay() { return textDisplay; }
 }
