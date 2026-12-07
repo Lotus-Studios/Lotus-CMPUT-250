@@ -19174,7 +19174,7 @@ MonoBehaviour:
   delayBetweenPanels: 0.8
   continuePrompt: {fileID: 987564662}
   continuePromptDelay: 1
-  skipIntroForDebug: 0
+  skipIntroForDebug: 1
 --- !u!1001 &446103252
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -93479,6 +93479,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5246435129412305580, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
       propertyPath: m_Colors.m_HighlightedColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6295626012074750848, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
+      propertyPath: m_Type
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6813710778196590798, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
