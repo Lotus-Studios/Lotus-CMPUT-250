@@ -64,6 +64,7 @@ public class AudioLayering : MonoBehaviour
 
         chillSource.volume = 1f;
         excitingSource.volume = 0f;
+        mainMixer.SetFloat("PlayerVolume", Mathf.Log10(0) * 20);
     }
 
     void Update()
