@@ -727,7 +727,7 @@ public class PlayerController : MonoBehaviour
     // keeps track of whether the player successfully chains a jump or can chain a jump
     private void UpdateChainTimer()
     {
-        if (characterController.isGrounded)
+        if (IsGrounded)
         {
             // reset timer to 0f if player just touched the ground
             if (!wasGrounded)
