@@ -139,9 +139,6 @@ public class PlayerController : MonoBehaviour
     private Color sandJumpLandingColor;
     private bool canEmitSurfaceParticles;
 
-
- 
-
     private float verticalVelocity;
     private Vector3 horizontalVelocity;
 
@@ -154,7 +151,7 @@ public class PlayerController : MonoBehaviour
     // since characterController keeps returning true when hugging a wall. Now player will only be considered grounded if their last grounded time is < 0.05 and isGrounded 
     // => means it recalculates it every time its called
     public bool IsGrounded => characterController.isGrounded && (Time.time - lastGroundedTime < Mathf.Max(0.05f, Time.deltaTime * 2f));
-
+    private float minGroundNormalY = 0.64f;
 
     public bool canMove = false;
 
@@ -164,6 +161,10 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
+        characterController = GetComponent<CharacterController>();
+        // converts the slopeLimit on charcter controller to radians
+        minGroundNormalY = Mathf.Cos(characterController.slopeLimit * Mathf.Deg2Rad);
+
         // Grab the CharacterController component attached to this GameObject
         characterController = GetComponent<CharacterController>();
 
@@ -419,7 +420,7 @@ public class PlayerController : MonoBehaviour
             Vector3 sphereOrigin = transform.position + characterController.center + Vector3.down * (characterController.height * 0.5f - characterController.radius);
             if (Physics.SphereCast(sphereOrigin, castRadius, Vector3.down, out RaycastHit groundHit, characterController.skinWidth + 0.15f, groundLayer, QueryTriggerInteraction.Ignore))
             {
-                if (groundHit.normal.y >= 0.5f)
+                if (groundHit.normal.y >= minGroundNormalY)
                 {
                     lastGroundedTime = Time.time;
                 }
@@ -683,7 +684,7 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        if (hit.normal.y >= 0.7f)
+        if (hit.normal.y >= minGroundNormalY)
         {
             lastGroundedTime = Time.time;
 
@@ -699,7 +700,7 @@ public class PlayerController : MonoBehaviour
         }
 
         // Makes it so only steep walls or vertical walls or overhang walls will set perpendicular momentum to 0
-        if (hit.normal.y < 0.7f && hit.normal.y > -0.7f /*&& !(isBoingerBouncing && hit.normal.y < -0.1f)*/)
+        if (hit.normal.y < minGroundNormalY && hit.normal.y > -0.7f /*&& !(isBoingerBouncing && hit.normal.y < -0.1f)*/)
         {
             // Dot product to see if theres momentum going into the wall
             if (Vector3.Dot(horizontalVelocity, hit.normal) < 0f)
