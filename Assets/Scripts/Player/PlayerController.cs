@@ -53,6 +53,7 @@ public class PlayerController : MonoBehaviour
     [Header("Debug Spawn")]
     [SerializeField] private bool useDebugSpawn = false;
     [SerializeField] private Transform debugSpawnPoint;
+    private static bool hasUsedDebugSpawn = false;
 
     [Header("Respawn Point")]
     public Vector3 currentCheckpointPosition;
@@ -90,7 +91,9 @@ public class PlayerController : MonoBehaviour
 
     private float timeGrounded = 0f;
     private float currentChain = 0f;
-    private bool wasGrounded = false;
+    private bool wasGrounded = true;
+
+
 
     [Header("Sliding")]
     [SerializeField] private float slideMaxSpeed = 9f;
@@ -122,6 +125,7 @@ public class PlayerController : MonoBehaviour
     [Header("Movement Tuning")]
     [SerializeField] private float jumpBufferTime = 0.15f;
     [SerializeField] private float jumpBufferRayCast = 2.2f;
+    [SerializeField] private LayerMask groundLayer;
     [SerializeField] public float coyoteTime = 0.2f;
 
     private float coyoteTimeCounter;
@@ -130,7 +134,22 @@ public class PlayerController : MonoBehaviour
     [Header("Visual Effects")]
     [SerializeField] private TrailRenderer speedTrail;
     [SerializeField] private ParticleSystem runningParticles;
-[SerializeField] private float minParticleSpeed = 0.5f;
+    [SerializeField] private float minParticleSpeed = 0.5f;
+
+    [SerializeField] private ParticleSystem jumpLandingParticles;
+    [SerializeField] private int jumpParticleCount = 12;
+    [SerializeField] private int landingParticleCount = 20;
+
+
+    [Header("Surface Particle Colors")]
+    [SerializeField] private Color snowParticleColor = new Color(0.85f, 0.95f, 1f);
+    [SerializeField] private Color grassParticleColor = new Color(0.55f, 0.75f, 0.4f);
+
+    private Color sandRunningColor;
+    private Color sandJumpLandingColor;
+    private bool canEmitSurfaceParticles;
+
+
  
 
     private float verticalVelocity;
@@ -144,7 +163,7 @@ public class PlayerController : MonoBehaviour
     private float lastGroundedTime;
     // since characterController keeps returning true when hugging a wall. Now player will only be considered grounded if their last grounded time is < 0.05 and isGrounded 
     // => means it recalculates it every time its called
-    public bool IsGrounded => characterController.isGrounded && (Time.time - lastGroundedTime < 0.05f);
+    public bool IsGrounded => characterController.isGrounded && (Time.time - lastGroundedTime < Mathf.Max(0.05f, Time.deltaTime * 2f));
 
     public bool canMove = false;
 
@@ -172,8 +191,9 @@ public class PlayerController : MonoBehaviour
         currentCheckpointPosition = transform.position;
         startPosition = transform.position;
 
-        if (useDebugSpawn && debugSpawnPoint != null)
+        if (useDebugSpawn && !hasUsedDebugSpawn && debugSpawnPoint != null)
         {
+            hasUsedDebugSpawn = true; // couldnt test the drowning ending without doing the entire game otherwise lol
             characterController.enabled = false;
             transform.position = debugSpawnPoint.position;
             characterController.enabled = true;
@@ -189,6 +209,16 @@ public class PlayerController : MonoBehaviour
         if (collectibleCountText != null)
         {
             collectibleCountText.text = bankedCollectibleCount.ToString().Replace('0', 'O');
+        }
+
+        if (runningParticles != null)
+        {
+            sandRunningColor = runningParticles.main.startColor.color;
+        }
+
+        if (jumpLandingParticles != null)
+        {
+            sandJumpLandingColor = jumpLandingParticles.main.startColor.color;
         }
     }
 
@@ -223,7 +253,6 @@ public class PlayerController : MonoBehaviour
     }
 
 
-
     // Called by SlideTrigger when entering or exiting a slide volume
     public void SetSliding(bool sliding, Vector3 direction)
     {
@@ -233,18 +262,21 @@ public class PlayerController : MonoBehaviour
         if (sliding && isFluttering)
         {
             isFluttering = false;
-            if (AudioController.Instance != null) AudioController.Instance.StopFlutterLoop();
+            if (AudioController.Instance != null)
+                AudioController.Instance.StopFlutterLoop();
         }
 
         if (!sliding)
         {
             horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, maxSpeed);
+
             if (verticalVelocity < -5f)
             {
                 verticalVelocity = -2f;
             }
         }
     }
+
 
     // Movement calculations, collisions, animation states, etc.
     public void Move(Vector2 input)
@@ -285,13 +317,18 @@ public class PlayerController : MonoBehaviour
 
         if (isTriggerSliding)
         {
-            float downFactor = currentSlideDirection.y < -0.05f ? currentSlideDirection.y : -0.7f;
-            verticalVelocity = downFactor * Mathf.Max(horizontalVelocity.magnitude, slideMaxSpeed);
+            float downFactor = currentSlideDirection.y < -0.05f
+                ? currentSlideDirection.y
+                : -0.7f;
+
+            verticalVelocity = downFactor *
+                Mathf.Max(horizontalVelocity.magnitude, slideMaxSpeed);
         }
         else if (IsGrounded && verticalVelocity < 0)
         {
             verticalVelocity = -6f;
         }
+
         else // if in air
         {
             // if player is fluttering then decrement the timer and once it hits 0, stops fluttering
@@ -306,6 +343,7 @@ public class PlayerController : MonoBehaviour
                 }
                 else
                 {
+
                     // Divides total time by total duration which gives a ratio between 1.0 to 0.0
                     float progress = flutterTimeCounter / flutterJumpDuration;
 
@@ -325,19 +363,31 @@ public class PlayerController : MonoBehaviour
 
         }
 
+        
         if (isTriggerSliding)
         {
-            // sliding, gets sliding direction and the player direction and does vector addition. Accelerates sliding speed at the rate of slideAcceleration
-            Vector3 SlideDir = new Vector3(currentSlideDirection.x, 0f, currentSlideDirection.z).normalized;
+            // Calculate downhill direction and allow limited player steering
+            Vector3 slideDir = new Vector3(
+                currentSlideDirection.x,
+                0f,
+                currentSlideDirection.z
+            ).normalized;
+
             Vector3 steerVector = moveDirection * (maxSpeed * slideSteerStrength);
 
-            Vector3 targetSlideVelocity = (SlideDir * slideMaxSpeed) + steerVector;
-            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetSlideVelocity, slideAcceleration * Time.deltaTime);
+            Vector3 targetSlideVelocity = (slideDir * slideMaxSpeed) + steerVector;
+
+            horizontalVelocity = Vector3.MoveTowards(
+                horizontalVelocity,
+                targetSlideVelocity,
+                slideAcceleration * Time.deltaTime
+            );
         }
         else if (isFluttering)
         {
             // gets magnitude (speed) of vector
             float currentHorizontalSpeed = horizontalVelocity.magnitude;
+
 
             if (currentHorizontalSpeed > flutterMaxSpeed)
             {
@@ -423,6 +473,25 @@ public class PlayerController : MonoBehaviour
         Vector3 motion = horizontalVelocity + (Vector3.up * verticalVelocity);
         characterController.Move(motion * Time.deltaTime);
 
+        if (characterController.isGrounded && !wasGrounded)
+        {
+            Debug.Log($"Ground contact detected at {Time.time:F3}");
+        }
+
+        // Fallback ground check 
+        if (characterController.isGrounded && Time.time - lastGroundedTime >= 0.05f)
+        {
+            float castRadius = characterController.radius * 0.85f;
+            Vector3 sphereOrigin = transform.position + characterController.center + Vector3.down * (characterController.height * 0.5f - characterController.radius);
+            if (Physics.SphereCast(sphereOrigin, castRadius, Vector3.down, out RaycastHit groundHit, characterController.skinWidth + 0.15f, groundLayer, QueryTriggerInteraction.Ignore))
+            {
+                if (groundHit.normal.y >= 0.5f)
+                {
+                    lastGroundedTime = Time.time;
+                }
+            }
+        }
+
         float actualDeltaY = transform.position.y - beforeMoveY;
         float expectedDeltaY = verticalVelocity * Time.deltaTime;
 
@@ -440,6 +509,7 @@ public class PlayerController : MonoBehaviour
             lastExternalVelocity = Vector3.zero;
         }
         hasExternalMovement = false;
+        UpdateParticleColors();
         UpdateRunningParticles();
     }
 
@@ -450,7 +520,7 @@ public class PlayerController : MonoBehaviour
     {
         if (runningParticles == null) return;
 
-        bool shouldEmit = canMove && IsGrounded && horizontalVelocity.magnitude > minParticleSpeed; //If player is on the ground and moving
+        bool shouldEmit = canMove && IsGrounded && canEmitSurfaceParticles && horizontalVelocity.magnitude > minParticleSpeed;
 
         if (shouldEmit)
         {
@@ -472,13 +542,72 @@ public class PlayerController : MonoBehaviour
     }
 
 
+
+    private bool TryGetSurfaceParticleColor(Color sandColor, out Color particleColor)
+    {
+        particleColor = sandColor;
+
+        Vector3 rayOrigin = transform.TransformPoint(characterController.center);
+        float rayDistance = characterController.height * 0.5f + 0.5f;
+
+        if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, rayDistance,Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)){
+            int surfaceLayer = hit.collider.gameObject.layer;
+            Debug.Log($"Particle surface: {hit.collider.name}, Layer: {LayerMask.LayerToName(surfaceLayer)}");
+
+            if (surfaceLayer == LayerMask.NameToLayer("Sand"))
+            {
+                return true;
+            }
+
+            if (surfaceLayer == LayerMask.NameToLayer("Snow"))
+            {
+                particleColor = snowParticleColor;
+                return true;
+            }
+
+            if (surfaceLayer == LayerMask.NameToLayer("Grass"))
+            {
+                particleColor = grassParticleColor;
+                return true;
+            }
+        }
+        Debug.Log("No supported particle surface detected.");
+        return false;
+    }
+
+
+
+    private void UpdateParticleColors()
+    {
+        canEmitSurfaceParticles = false;
+
+        if (runningParticles != null &&
+            TryGetSurfaceParticleColor(sandRunningColor, out Color runningColor))
+        {
+            var main = runningParticles.main;
+            main.startColor = runningColor;
+            canEmitSurfaceParticles = true;
+        }
+
+        if (jumpLandingParticles != null &&
+            TryGetSurfaceParticleColor(sandJumpLandingColor, out Color jumpColor))
+        {
+            var main = jumpLandingParticles.main;
+            main.startColor = jumpColor;
+            canEmitSurfaceParticles = true;
+        }
+    }
+
+
+
+
     // buffers jump input, called when player presses jump
     public void Jump()
     {
         if (!canMove) return;
 
         // So if player is close to ground then we buffer jump instead of flutterjump
-        bool nearGround = Physics.SphereCast(transform.position, 0.3f, Vector3.down, out _, jumpBufferRayCast);
+        bool nearGround = Physics.SphereCast(transform.position, 0.3f, Vector3.down, out _, jumpBufferRayCast, groundLayer, QueryTriggerInteraction.Ignore);
 
         // if player isn't on the ground and hasn't yet fluttered this jump, execute the flutter
         if (!IsGrounded && flutterTimeCounter > 0 && coyoteTimeCounter <= 0f && !nearGround)
@@ -515,6 +644,15 @@ public class PlayerController : MonoBehaviour
         verticalVelocity = Mathf.Max(verticalVelocity, finalJumpForce);
         coyoteTimeCounter = 0;
         jumpBufferCounter = 0;
+        if (jumpLandingParticles != null)
+        {
+            UpdateParticleColors();
+
+            if (canEmitSurfaceParticles)
+            {
+                jumpLandingParticles.Emit(jumpParticleCount);
+            }
+        }
     }
 
 
@@ -548,6 +686,7 @@ public class PlayerController : MonoBehaviour
     {
         isFluttering = true;
         currentChain = 0f;
+        horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, maxSpeed + (chainMax * chainSpeedBoost));
 
         if (flutterTimeCounter < flutterJumpDuration)
         {
@@ -588,7 +727,6 @@ public class PlayerController : MonoBehaviour
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
         if (isTriggerSliding) return;
-
 
         if (verticalVelocity > 0f && (!isBoingerBouncing || hit.normal.y < 0f))
         {
@@ -657,13 +795,23 @@ public class PlayerController : MonoBehaviour
     // keeps track of whether the player successfully chains a jump or can chain a jump
     private void UpdateChainTimer()
     {
-        if (IsGrounded)
+        if (characterController.isGrounded)
         {
             // reset timer to 0f if player just touched the ground
             if (!wasGrounded)
             {
                 timeGrounded = 0f;
+                Debug.Log($"Landing effect triggered at {Time.time:F3}");
                 if (AudioController.Instance != null) AudioController.Instance.PlayLanding();
+                if (jumpLandingParticles != null)
+                {
+                    UpdateParticleColors();
+
+                    if (canEmitSurfaceParticles)
+                    {
+                        jumpLandingParticles.Emit(landingParticleCount);
+                    }
+                }
             }
             timeGrounded += Time.deltaTime;
 
@@ -754,6 +902,7 @@ public class PlayerController : MonoBehaviour
         Collectible.ResetAllCollectibles(); //Static method to reset positions of collected collectibles
         if (orbitCamera != null) orbitCamera.ResetCamera();
         canMove = true;
+
         playerTeleported.Invoke();
     }
 
@@ -806,6 +955,8 @@ public class PlayerController : MonoBehaviour
     }
 
     // reset ALL progress, make sure to add confirmation for this and the previous checkpoint one
+    
+    // reset ALL progress, make sure to add confirmation for this and the previous checkpoint one
     public void ResetAll(bool doFade = true)
     {
         checkpointHistory.Clear();
@@ -842,6 +993,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+
     public void AddBankedCollectibles(int amount)
     {
         if (amount <= 0)
@@ -865,7 +1017,7 @@ public class PlayerController : MonoBehaviour
     }
 
     //private void OnDrawGizmosSelected()
-    //{
+    //{ 
     //    float radius = 0.3f;
     //    Vector3 start = transform.position;
     //    Vector3 end = start + (Vector3.down * jumpBufferRayCast);
