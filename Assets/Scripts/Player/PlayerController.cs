@@ -123,6 +123,24 @@ public class PlayerController : MonoBehaviour
 
     [Header("Visual Effects")]
     [SerializeField] private TrailRenderer speedTrail;
+    [SerializeField] private ParticleSystem runningParticles;
+    [SerializeField] private float minParticleSpeed = 0.5f;
+
+    [SerializeField] private ParticleSystem jumpLandingParticles;
+    [SerializeField] private int jumpParticleCount = 12;
+    [SerializeField] private int landingParticleCount = 20;
+
+
+    [Header("Surface Particle Colors")]
+    [SerializeField] private Color snowParticleColor = new Color(0.85f, 0.95f, 1f);
+    [SerializeField] private Color grassParticleColor = new Color(0.55f, 0.75f, 0.4f);
+
+    private Color sandRunningColor;
+    private Color sandJumpLandingColor;
+    private bool canEmitSurfaceParticles;
+
+
+ 
 
     private float verticalVelocity;
     private Vector3 horizontalVelocity;
@@ -136,6 +154,7 @@ public class PlayerController : MonoBehaviour
     // since characterController keeps returning true when hugging a wall. Now player will only be considered grounded if their last grounded time is < 0.05 and isGrounded 
     // => means it recalculates it every time its called
     public bool IsGrounded => characterController.isGrounded && (Time.time - lastGroundedTime < Mathf.Max(0.05f, Time.deltaTime * 2f));
+
 
     public bool canMove = false;
 
@@ -181,6 +200,16 @@ public class PlayerController : MonoBehaviour
         if (collectibleCountText != null)
         {
             collectibleCountText.text = bankedCollectibleCount.ToString().Replace('0', 'O');
+        }
+
+        if (runningParticles != null)
+        {
+            sandRunningColor = runningParticles.main.startColor.color;
+        }
+
+        if (jumpLandingParticles != null)
+        {
+            sandJumpLandingColor = jumpLandingParticles.main.startColor.color;
         }
     }
 
@@ -256,6 +285,7 @@ public class PlayerController : MonoBehaviour
         {
             verticalVelocity = -6f;
         }
+
         else // if in air
         {
             // if player is fluttering then decrement the timer and once it hits 0, stops fluttering
@@ -270,6 +300,7 @@ public class PlayerController : MonoBehaviour
                 }
                 else
                 {
+
 
                     // Divides total time by total duration which gives a ratio between 1.0 to 0.0
                     float progress = flutterTimeCounter / flutterJumpDuration;
@@ -295,6 +326,7 @@ public class PlayerController : MonoBehaviour
 
             // gets magnitude (speed) of vector
             float currentHorizontalSpeed = horizontalVelocity.magnitude;
+
 
             if (currentHorizontalSpeed > flutterMaxSpeed)
             {
@@ -411,7 +443,96 @@ public class PlayerController : MonoBehaviour
             lastExternalVelocity = Vector3.zero;
         }
         hasExternalMovement = false;
+        UpdateParticleColors();
+        UpdateRunningParticles();
     }
+
+
+
+
+    private void UpdateRunningParticles()
+    {
+        if (runningParticles == null) return;
+
+        bool shouldEmit = canMove && IsGrounded && canEmitSurfaceParticles && horizontalVelocity.magnitude > minParticleSpeed;
+
+        if (shouldEmit)
+        {
+            if (!runningParticles.isEmitting)
+            {
+                runningParticles.Play();
+            }
+        }
+        else
+        {
+            if (runningParticles.isEmitting)
+            {
+                runningParticles.Stop(
+                    true,
+                    ParticleSystemStopBehavior.StopEmitting
+                );
+            }
+        }
+    }
+
+
+
+    private bool TryGetSurfaceParticleColor(Color sandColor, out Color particleColor)
+    {
+        particleColor = sandColor;
+
+        Vector3 rayOrigin = transform.TransformPoint(characterController.center);
+        float rayDistance = characterController.height * 0.5f + 0.5f;
+
+        if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, rayDistance,Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)){
+            int surfaceLayer = hit.collider.gameObject.layer;
+
+            if (surfaceLayer == LayerMask.NameToLayer("Sand"))
+            {
+                return true;
+            }
+
+            if (surfaceLayer == LayerMask.NameToLayer("Snow"))
+            {
+                particleColor = snowParticleColor;
+                return true;
+            }
+
+            if (surfaceLayer == LayerMask.NameToLayer("Grass"))
+            {
+                particleColor = grassParticleColor;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+
+    private void UpdateParticleColors()
+    {
+        canEmitSurfaceParticles = false;
+
+        if (runningParticles != null &&
+            TryGetSurfaceParticleColor(sandRunningColor, out Color runningColor))
+        {
+            var main = runningParticles.main;
+            main.startColor = runningColor;
+            canEmitSurfaceParticles = true;
+        }
+
+        if (jumpLandingParticles != null &&
+            TryGetSurfaceParticleColor(sandJumpLandingColor, out Color jumpColor))
+        {
+            var main = jumpLandingParticles.main;
+            main.startColor = jumpColor;
+            canEmitSurfaceParticles = true;
+        }
+    }
+
+
+
 
     // buffers jump input, called when player presses jump
     public void Jump()
@@ -456,6 +577,15 @@ public class PlayerController : MonoBehaviour
         verticalVelocity = Mathf.Max(verticalVelocity, finalJumpForce);
         coyoteTimeCounter = 0;
         jumpBufferCounter = 0;
+        if (jumpLandingParticles != null && IsGrounded)
+        {
+            UpdateParticleColors();
+
+            if (canEmitSurfaceParticles)
+            {
+                jumpLandingParticles.Emit(jumpParticleCount);
+            }
+        }
     }
 
 
@@ -597,13 +727,23 @@ public class PlayerController : MonoBehaviour
     // keeps track of whether the player successfully chains a jump or can chain a jump
     private void UpdateChainTimer()
     {
-        if (IsGrounded)
+        if (characterController.isGrounded)
         {
             // reset timer to 0f if player just touched the ground
             if (!wasGrounded)
             {
                 timeGrounded = 0f;
+
                 if (AudioController.Instance != null) AudioController.Instance.PlayLanding();
+                if (jumpLandingParticles != null)
+                {
+                    UpdateParticleColors();
+
+                    if (canEmitSurfaceParticles)
+                    {
+                        jumpLandingParticles.Emit(landingParticleCount);
+                    }
+                }
             }
             timeGrounded += Time.deltaTime;
 
@@ -693,6 +833,7 @@ public class PlayerController : MonoBehaviour
         if (orbitCamera != null) orbitCamera.ResetCamera();
         canMove = true;
 
+
         playerTeleported.Invoke();
     }
 
@@ -766,6 +907,7 @@ public class PlayerController : MonoBehaviour
             GameManager.Instance.ReloadScene(true);
         }
     }
+
 
     public void AddBankedCollectibles(int amount)
     {
