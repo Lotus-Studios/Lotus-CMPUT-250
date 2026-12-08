@@ -44,6 +44,13 @@ public class AudioLayering : MonoBehaviour
 
     void Start()
     {
+        if (mainMixer != null)
+        {
+            mainMixer.SetFloat("EnvironmentVolume", 0f);
+            mainMixer.SetFloat("PlayerVolume", 0f);
+            mainMixer.SetFloat("CutsceneMusicVolume", -80f);
+        }
+
         // since swapping tracks the first time causes a slight stutter, didn't know unity had this lmao
         chillUnderwater.LoadAudioData();
         excitingUnderwater.LoadAudioData();
@@ -57,6 +64,7 @@ public class AudioLayering : MonoBehaviour
 
         chillSource.volume = 1f;
         excitingSource.volume = 0f;
+        mainMixer.SetFloat("PlayerVolume", Mathf.Log10(0) * 20);
     }
 
     void Update()

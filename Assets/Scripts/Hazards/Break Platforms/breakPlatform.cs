@@ -38,6 +38,7 @@ public class breakPlatform : MonoBehaviour
         }
     }
 
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player") && breakCoroutine == null)
@@ -50,8 +51,6 @@ public class breakPlatform : MonoBehaviour
             }
         }
     }
-
-    
 
     private IEnumerator BreakPlatform()
     {

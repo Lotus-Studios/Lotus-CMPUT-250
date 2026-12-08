@@ -4,7 +4,9 @@ using System.Threading.Tasks;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
     private static GameManager _instance;
@@ -18,8 +20,14 @@ public class GameManager : MonoBehaviour
     [SerializeField] private MainMenu mainMenu;
     [SerializeField] private GameMenu gameMenu;
     [SerializeField] private Canvas hudCanvas;
+    [SerializeField] private GameObject firstMainMenuButton;
+    [SerializeField] private GameObject firstGameMenuButton;
+
+    public static bool skipMainMenuOnce = false;
+    public static bool hasPlayedComic = false;
 
     private PlayerController player;
+    private InputHandler inputHandler;
     // Start is called before the first frame update
 
     void Awake()
@@ -34,6 +42,8 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        inputHandler = FindAnyObjectByType<InputHandler>();
+
         foreach (GameObject pl in GameObject.FindGameObjectsWithTag("Player"))
         {
              if(pl.GetComponent<PlayerController>() != null)
@@ -42,11 +52,14 @@ public class GameManager : MonoBehaviour
             }
         }
        
+        bool bypassMenu = mainMenuBypass || skipMainMenuOnce;
+        skipMainMenuOnce = false;
+
         if(player != null)
         {
             player.playerTeleported.AddListener(OnPlayerTeleported);
 
-            if (mainMenuBypass)
+            if (bypassMenu)
             {
                 player.canMove = true;
                 if (hudCanvas != null) hudCanvas.gameObject.SetActive(true);
@@ -58,6 +71,8 @@ public class GameManager : MonoBehaviour
             {
                 player.canMove = false;
                 if(hudCanvas != null) hudCanvas.gameObject.SetActive(false);
+                setCursor(true);
+                setCursorLockState(CursorLockMode.None);
                 showMainMenu();
             }
         }
@@ -97,12 +112,24 @@ public class GameManager : MonoBehaviour
 
     public void resetGame()
     {
-        player.ResetAll();
-        DialogueSystem.Instance.resetTallyScore();
-
-        foreach(LotusNPC npc in FindObjectsOfType<LotusNPC>())
+        ScreenFadeToBlack fade = ScreenFadeToBlack.Instance;
+        if (fade != null)
         {
-            npc.resetDoneFirstDialogue();
+            if (player != null) player.canMove = false;
+            hideGameMenu();
+
+            void onBlack()
+            {
+                fade.beginWaitOnBlack.RemoveListener(onBlack);
+                ReloadScene(false);
+            }
+
+            fade.beginWaitOnBlack.AddListener(onBlack);
+            fade.BasicFade();
+        }
+        else
+        {
+            ReloadScene(false);
         }
     }
 
@@ -129,13 +156,12 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Keyboard.current == null) return;
         if (mainMenu == null || gameMenu == null) return;
 
-        bool tabPressed = Keyboard.current.tabKey.wasPressedThisFrame;
+        bool pausePressed = inputHandler != null && inputHandler.PausePressedThisFrame();
         bool isDialogueActive = DialogueSystem.Instance != null && DialogueSystem.Instance.getIsActive();
 
-        if (tabPressed && !mainMenu.gameObject.activeSelf && !isDialogueActive)
+        if (pausePressed && !mainMenu.gameObject.activeSelf && !isDialogueActive)
         {
             if (gameMenu.gameObject.activeSelf)
             {
@@ -144,6 +170,14 @@ public class GameManager : MonoBehaviour
             else
             {
                 PauseGame();
+            }
+        }
+
+        if (mainMenu.gameObject.activeSelf && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && Gamepad.current != null)
+        {
+            if (Gamepad.current.leftStick.ReadValue().sqrMagnitude > 0.1f || Gamepad.current.dpad.ReadValue().sqrMagnitude > 0.1f)
+            {
+                EventSystem.current.SetSelectedGameObject(firstMainMenuButton);
             }
         }
     }
@@ -266,6 +300,10 @@ public class GameManager : MonoBehaviour
     private void showMainMenu()
     {
         mainMenu.gameObject.SetActive(true);
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
     public void hideGameMenu()
     {
@@ -274,6 +312,14 @@ public class GameManager : MonoBehaviour
     private void showGameMenu()
     {
         gameMenu.gameObject.SetActive(true);
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+            if (inputHandler != null && inputHandler.LastInputWasGamepad && firstGameMenuButton != null)
+            {
+                EventSystem.current.SetSelectedGameObject(firstGameMenuButton);
+            }
+        }
     }
 
     public void hideHUD()
@@ -284,6 +330,14 @@ public class GameManager : MonoBehaviour
     {
         hudCanvas.enabled = true;
     }
+
+    public void ReloadScene(bool skipMainMenu = false)
+    {
+        skipMainMenuOnce = skipMainMenu;
+        ScreenFadeToBlack.startBlackOnLoad = true;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
     public void setCursor(bool State) { Cursor.visible = State; }
     public void setCursorLockState(UnityEngine.CursorLockMode State) { Cursor.lockState = State; }
 }

@@ -7,6 +7,8 @@ using UnityEngine;
 using UnityEngine.Analytics;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class DialogueSystem : MonoBehaviour
 {
@@ -53,7 +55,10 @@ public class DialogueSystem : MonoBehaviour
     [SerializeField] private GameObject ChoiceButton; //This is a prefab instanced multiple times
     [SerializeField] private GameObject choiceButtonContainer;
     [SerializeField] private Sprite empty;
+    [SerializeField] private ChoiceResponsePopup cPop;
     private OrbitCamera cameraOrbit;
+    private InputHandler inputHandler;
+    private GameObject firstChoiceButton = null;
     #endregion
     #region Data Containers
     //Used to make the dictionary below
@@ -90,6 +95,7 @@ public class DialogueSystem : MonoBehaviour
         loadAudio();
 
         cameraOrbit = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<OrbitCamera>();
+        inputHandler = FindAnyObjectByType<InputHandler>();
     }
 
     //Starts a dialogue based in the input string
@@ -145,15 +151,49 @@ public class DialogueSystem : MonoBehaviour
         progressDialogueButtonEnabled = false;
         //Create buttons for each option
         List<DialogueChoice> choices = dlg.choices;
-        foreach(DialogueChoice choice in choices)
+        Dictionary<int, string> tallyResponse = new Dictionary<int, string>();
+        string[] response = { "Seedlin considers what Lotus said.", "Seedlin ignores Lotus’s advice.", "Seedlin remains stubborn." };
+        if (choices.Count == 3)
+        {
+            var tallyScores = new List<int>();
+            foreach(DialogueChoice choice in choices)
+            {
+                tallyScores.Add(choice.tallyValue);
+            }
+
+            tallyScores.Sort();
+            tallyScores.Reverse();
+            
+            tallyResponse[tallyScores[2]] = response[2];
+            tallyResponse[tallyScores[1]] = response[1];
+            tallyResponse[tallyScores[0]] = response[0]; 
+        }
+
+        firstChoiceButton = null;
+
+        foreach (DialogueChoice choice in choices)
         {
             Debug.Log($"Creating button for {choice.buttonText}.");
             DialogueButton newChoiceButton = Instantiate(ChoiceButton, choiceButtonContainer.transform).GetComponent<DialogueButton>();
+            if (firstChoiceButton == null) firstChoiceButton = newChoiceButton.gameObject;
             newChoiceButton.setChoice(choice);
             //Adding listener to each button for unique choice
-            newChoiceButton.GetComponent<Button>().onClick.AddListener(() => makeChoice(choice));
+            newChoiceButton.GetComponent<Button>().onClick.AddListener(() => {
+                makeChoice(choice);
+                cPop.setText(tallyResponse[choice.tallyValue]);
+            });
+        }
+
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+            if (inputHandler != null && inputHandler.LastInputWasGamepad && firstChoiceButton != null)
+            {
+                EventSystem.current.SetSelectedGameObject(firstChoiceButton);
+            }
         }
     }
+
     //Called on button press, starts the next dialogue based on the passed in choice
     public void makeChoice(DialogueChoice choice)
     {
@@ -162,13 +202,12 @@ public class DialogueSystem : MonoBehaviour
         Debug.Log($"Made choice {choice.buttonText}");
         isActive = false;
         tallyScore += choice.tallyValue;
-
-        //Clear all old dialogue buttons
-        foreach(Transform child in choiceButtonContainer.transform)
+        
+        foreach (Transform child in choiceButtonContainer.transform)
         {
             Destroy(child.gameObject);
         }
-
+        
         //Initiate chosen Dialogue
         if (idDialogue.Keys.Contains(choice.nextDialogueID))
         {
@@ -191,11 +230,23 @@ public class DialogueSystem : MonoBehaviour
         //updateDialogueBox();
         if (isActive)
         {
-            if (Input.GetKeyDown(KeyCode.E) && progressDialogueButtonEnabled)
+            if (dialogueBox.IsOpen)
             {
+                dialogueBox.UpdateText();
+            }
+
+            bool advancePressed = inputHandler != null && inputHandler.AdvancePressedThisFrame();
+            
+            if (advancePressed && progressDialogueButtonEnabled)
+            {
+                
                 if (dialogueBox.isEndOfText())
                 {
                     progressDialogue();
+                }
+                else
+                {
+                    dialogueBox.CheckInput();
                 }
             }
         }
@@ -340,11 +391,6 @@ public class DialogueSystem : MonoBehaviour
             Dialogue newDia = DialogueParser.ParseDialogue(rawTxt.ToString());
             idDialogue[newDia.getID()] = newDia;
         }  
-    }
-
-    public void resetTallyScore()
-    {
-        tallyScore = 0;
     }
 
     //Returns if the player is elligible for the good ending.

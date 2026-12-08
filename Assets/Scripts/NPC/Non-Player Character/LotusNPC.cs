@@ -29,15 +29,24 @@ public class LotusNPC : MonoBehaviour
     [SerializeField] RisingWater water;
     private LotusGuruFloatingDummy dummy;
     [SerializeField] private GameObject dummyPrefab;
+    [SerializeField] private bool hasDummy = true;
+
+    [SerializeField] private bool FocusPlayer = false;
+    [SerializeField] private float FocusPlayerVerticalOffset = -2.5f;
+    [SerializeField] private float barkTriggerDistance = 4f;
 
     public UnityEvent finishedFirstDialogue;
     // Start is called before the first frame update
     void Start()
     {
         //Setting up dummy
-        dummy = Instantiate(dummyPrefab, transform).GetComponent<LotusGuruFloatingDummy>();
-        dummy.water = water;
-        dummy.setResetTransform(transform);
+        if (hasDummy)
+        {
+            dummy = Instantiate(dummyPrefab, transform).GetComponent<LotusGuruFloatingDummy>();
+            dummy.water = water;
+            dummy.setResetTransform(transform);
+        }
+        
 
         defaultColor = sprite.color;
         //Getting reference to player.
@@ -59,7 +68,7 @@ public class LotusNPC : MonoBehaviour
     }
     void Update()
     {
-        if (!saidBarkThisLife && (Vector3.Distance(player.transform.position, transform.position) < 4))
+        if (!saidBarkThisLife && (Vector3.Distance(player.transform.position, transform.position) < barkTriggerDistance))
         {
             afterDeathBark();
         }
@@ -67,16 +76,17 @@ public class LotusNPC : MonoBehaviour
     private void afterDeathBark()
     {
         saidBarkThisLife = true;
+        if (BarkList == null || barkIndex < 0 || barkIndex >= BarkList.Count) return;
         BarkSystem.Instance.bark(gameObject, BarkList[barkIndex], 6, barkOffset);
     }
 
     private void setNewDeathBark()
     {
         //Dont change barks if dying before hearing the first dielaogue
-        if(!doneFirstDialogue) return;
+        if (!doneFirstDialogue || BarkList == null || BarkList.Count == 0) return;
 
         saidBarkThisLife = false;
-        if(barkIndex < BarkList.Count - 1)
+        if (barkIndex < BarkList.Count - 1)
         {
             barkIndex++;
         }
@@ -86,7 +96,20 @@ public class LotusNPC : MonoBehaviour
         if(doneFirstDialogue) return;
 
         OrbitCamera cam = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<OrbitCamera>();
-        cam.SetDialogueTarget(transform);
+        Transform tempDialogueTarget = null;
+
+        if (FocusPlayer && player != null)
+        {
+            GameObject targetObj = new GameObject("PlayerDialogueTarget");
+            targetObj.transform.SetParent(player.transform, false);
+            targetObj.transform.localPosition = new Vector3(0f, FocusPlayerVerticalOffset, 0f);
+            tempDialogueTarget = targetObj.transform;
+            cam.SetDialogueTarget(tempDialogueTarget);
+        }
+        else
+        {
+            cam.SetDialogueTarget(transform);
+        }
 
         PlayerController playerController = player.GetComponent<PlayerController>();
         
@@ -114,7 +137,8 @@ public class LotusNPC : MonoBehaviour
 
         //Manage re enabling player movement
         void reenablePlayerMovementAndInvokeEnd()
-        { 
+        {
+            if (tempDialogueTarget != null) Destroy(tempDialogueTarget.gameObject);
             playerController.canMove = true;
             finishedFirstDialogue.Invoke();
             DialogueSystem.Instance.dialogueFinished.RemoveListener(reenablePlayerMovementAndInvokeEnd);
@@ -134,10 +158,6 @@ public class LotusNPC : MonoBehaviour
         sprite.color = defaultColor;
     }
 
-    public void resetDoneFirstDialogue()
-    {
-        doneFirstDialogue = false;
-    }
     public LotusGuruFloatingDummy getDummy()
     {
         return dummy;

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.InputSystem;
 using UnityEngine;
 
 public class IntroCutsceneManager : MonoBehaviour
@@ -8,25 +9,31 @@ public class IntroCutsceneManager : MonoBehaviour
     [SerializeField] private GameObject[] pages;
 
     [SerializeField] private float delayBetweenPanels = 0.2f;
-    [SerializeField] private float pageHoldDuration = 2f;
+
+    [SerializeField] private GameObject continuePrompt;
+    [SerializeField] private float continuePromptDelay = 0.5f;
 
     private bool isPlaying = false;
     [SerializeField] private bool skipIntroForDebug = false;
     private bool hasPlayedIntro = false;
+    private InputHandler inputHandler;
 
+    private void Start()
+    {
+        inputHandler = FindAnyObjectByType<InputHandler>();
+    }
     public void PlayIntro()
     {
         if (isPlaying) return;
 
-        
-        if (skipIntroForDebug || hasPlayedIntro)// Skip if debugging or the intro has already played.
+        if (skipIntroForDebug || GameManager.hasPlayedComic)// Skip if debugging or the intro has already played.
         {
             GameManager.Instance.GoToGame();
             return;
         }
 
         isPlaying = true;
-        hasPlayedIntro = true;
+        GameManager.hasPlayedComic = true;
 
         // Make sure all pages start hidden.
         foreach (GameObject page in pages)
@@ -45,7 +52,7 @@ public class IntroCutsceneManager : MonoBehaviour
         {
             GameObject page = pages[i];
 
-            
+            page.SetActive(false); //Had to add this because the first page was being weird
             page.SetActive(true);// Activate the current page.
 
             // Find all animated panels on this page.
@@ -67,9 +74,11 @@ public class IntroCutsceneManager : MonoBehaviour
                     yield return new WaitForSecondsRealtime(delayBetweenPanels);
                 }
             }
+                yield return new WaitForSecondsRealtime(continuePromptDelay);
+                continuePrompt.SetActive(true); //Enable the bobbing icon
+                yield return new WaitUntil(() => inputHandler != null && inputHandler.AdvancePressedThisFrame()); //Wait for e or A/X for controllers
+                continuePrompt.SetActive(false); //Disable the bobbing icon
 
-                
-                yield return new WaitForSecondsRealtime(pageHoldDuration);
 
                 
                 Coroutine[] exitCoroutines = new Coroutine[panels.Length]; //Run all exit animations at the same time

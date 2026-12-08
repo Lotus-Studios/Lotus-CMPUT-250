@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class BarkSystem : MonoBehaviour
 {
@@ -37,12 +38,18 @@ public class BarkSystem : MonoBehaviour
 
     public void bark(GameObject parent, string text, float duration, Vector3 offset)
     {
-        Bark newBark = Instantiate(barkInstance, parent.transform).GetComponentInChildren<Bark>();
+        Bark newBark = Instantiate(barkInstance, gameObject.transform).GetComponentInChildren<Bark>();
         newBark.setDuration(duration);
         newBark.setText(text);
         newBark.transform.position += offset;
+        newBark.setWorldSpacePosition(parent.transform.position + offset);
         newBark.getTextDisplay().transform.position += offset;
-        newBark.getTextDisplay().gameObject.SetActive(false);
+        //newBark.getTextDisplay().gameObject.SetActive(false);
         Debug.Log($"Instancing new bark at {parent.transform.position}");
+    }
+
+    public void movingBark()
+    {
+        
     }
 }
