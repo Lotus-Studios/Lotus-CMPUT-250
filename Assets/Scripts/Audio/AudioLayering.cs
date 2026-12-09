@@ -42,13 +42,25 @@ public class AudioLayering : MonoBehaviour
         Instance = this;
     }
 
+    private IEnumerator MuteLandingSound() 
+    {
+        yield return new WaitForSeconds(1f);
+        StartCoroutine(StartFade("PlayerVolume", 1f, 1));
+        yield break;
+    }
+
     void Start()
     {
         if (mainMixer != null)
         {
-            mainMixer.SetFloat("EnvironmentVolume", 0f);
-            mainMixer.SetFloat("PlayerVolume", 0f);
+            mainMixer.SetFloat("EnvironmentVolume", -80f);
             mainMixer.SetFloat("CutsceneMusicVolume", -80f);
+            mainMixer.SetFloat("NormalMusicVolume", -80f);
+            mainMixer.SetFloat("PlayerVolume", -80f);
+
+            StartCoroutine(StartFade("NormalMusicVolume", 2f, 1));
+            StartCoroutine(StartFade("DialogueVolume", 0.1f, 1));
+            StartCoroutine(MuteLandingSound());
         }
 
         // since swapping tracks the first time causes a slight stutter, didn't know unity had this lmao
@@ -64,7 +76,7 @@ public class AudioLayering : MonoBehaviour
 
         chillSource.volume = 1f;
         excitingSource.volume = 0f;
-        mainMixer.SetFloat("PlayerVolume", Mathf.Log10(0) * 20);
+
     }
 
     void Update()
@@ -158,16 +170,13 @@ public class AudioLayering : MonoBehaviour
 
     public IEnumerator CutsceneRoutine(AudioClip clip, float cutsceneLength) 
     {
+        StartCoroutine(StartFade("DialogueVolume", 0.1f, 0));
         StartCoroutine(StartFade("NormalMusicVolume", 0.5f, 0));
-        StartCoroutine(StartFade("SFX", 0.5f, 0));
         cutsceneSource.clip = clip;
         cutsceneSource.Play();
         StartCoroutine(StartFade("CutsceneMusicVolume", 0.1f, 1));
         yield return new WaitForSeconds(clip.length);
         StartCoroutine(StartFade("CutsceneMusicVolume", 0.5f, 0));
-        StartCoroutine(StartFade("NormalMusicVolume", 0.5f, 1));
-        yield return new WaitForSeconds(cutsceneLength - clip.length);
-        StartCoroutine(StartFade("SFX", 0.5f, 1));
         yield break;
     }
 
