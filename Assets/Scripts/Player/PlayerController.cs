@@ -127,8 +127,11 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float minParticleSpeed = 0.5f;
 
     [SerializeField] private ParticleSystem jumpLandingParticles;
-    [SerializeField] private int jumpParticleCount = 12;
-    [SerializeField] private int landingParticleCount = 20;
+    [SerializeField] private int minRangeJumpParticleCount = 12;
+    [SerializeField] private int minRangeLandingParticleCount = 20;
+
+    [SerializeField] private int maxRangeJumpParticleCount = 12;
+    [SerializeField] private int maxRangeLandingParticleCount = 20;
 
 
     [Header("Surface Particle Colors")]
@@ -584,7 +587,7 @@ public class PlayerController : MonoBehaviour
 
             if (canEmitSurfaceParticles)
             {
-                jumpLandingParticles.Emit(jumpParticleCount);
+                jumpLandingParticles.Emit(UnityEngine.Random.Range(minRangeJumpParticleCount, maxRangeJumpParticleCount));
             }
         }
     }
@@ -742,7 +745,7 @@ public class PlayerController : MonoBehaviour
 
                     if (canEmitSurfaceParticles)
                     {
-                        jumpLandingParticles.Emit(landingParticleCount);
+                        jumpLandingParticles.Emit(UnityEngine.Random.Range(minRangeLandingParticleCount, maxRangeLandingParticleCount));
                     }
                 }
             }
