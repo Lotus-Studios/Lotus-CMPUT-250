@@ -1,12 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine;
 
 public class IntroCutsceneManager : MonoBehaviour
 {
+
     [SerializeField] private GameObject cutsceneCanvas;
     [SerializeField] private GameObject[] pages;
+    [SerializeField] private UnityEvent[] audioFunctions;
+    [SerializeField] private UnityEvent endAudioFunction;
 
     [SerializeField] private float delayBetweenPanels = 0.2f;
 
@@ -51,6 +55,10 @@ public class IntroCutsceneManager : MonoBehaviour
         for (int i = 0; i < pages.Length; i++)
         {
             GameObject page = pages[i];
+            UnityEvent audioEvent = audioFunctions[i];
+            if (audioEvent != null) {
+                audioEvent.Invoke();
+            }
 
             page.SetActive(false); //Had to add this because the first page was being weird
             page.SetActive(true);// Activate the current page.
@@ -114,6 +122,7 @@ public class IntroCutsceneManager : MonoBehaviour
 
         
         fade.beginWaitOnBlack.AddListener(OnBlack);// Listen for the midpoint of the fade.
+        endAudioFunction.Invoke();
 
         
         GameManager.Instance.GoToGame(); //Start the game

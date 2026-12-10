@@ -19337,10 +19337,208 @@ MonoBehaviour:
   - {fileID: 602119187}
   - {fileID: 1130701090}
   - {fileID: 994559912}
+  audioFunctions:
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: UnityEngine.MonoBehaviour, UnityEngine
+        m_MethodName: StopAllCoroutines
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: NormalMusicVolume,0.1,0
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1784750235}
+        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroCalmVolume,0.1,0
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: NormalMusicVolume,0.1,0
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroMusicVolume,1,1
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroDrumsVolume,0.1,0
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroCalmVolume,0.1,0
+          m_BoolArgument: 0
+        m_CallState: 2
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 615659246}
+        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 615659245}
+        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroCalmVolume,1,1
+          m_BoolArgument: 0
+        m_CallState: 2
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroDrumsVolume,1,1
+          m_BoolArgument: 0
+        m_CallState: 2
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1784750235}
+        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
+        m_MethodName: PlayOneShot
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: 98d360164bedc4b8e893042692b22f3f, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  - m_PersistentCalls:
+      m_Calls: []
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroWaveVolume,0.8,0
+          m_BoolArgument: 0
+        m_CallState: 2
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroDrumsVolume,3,0
+          m_BoolArgument: 0
+        m_CallState: 2
+  endAudioFunction:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: IntroMusicVolume,1,0
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1022254279}
+        m_TargetAssemblyTypeName: AudioLayering, Assembly-CSharp
+        m_MethodName: FadeMixerGroup
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: NormalMusicVolume,1,1
+          m_BoolArgument: 0
+        m_CallState: 2
   delayBetweenPanels: 0.8
   continuePrompt: {fileID: 987564662}
   continuePromptDelay: 1
-  skipIntroForDebug: 1
+  skipIntroForDebug: 0
 --- !u!1001 &446103252
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28497,6 +28695,16 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9756d99dccdb447928e72753e9fb4446, type: 3}
+--- !u!82 &615659245 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 3225552599092366534, guid: 9756d99dccdb447928e72753e9fb4446, type: 3}
+  m_PrefabInstance: {fileID: 615659244}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &615659246 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 8887935673068198450, guid: 9756d99dccdb447928e72753e9fb4446, type: 3}
+  m_PrefabInstance: {fileID: 615659244}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &616121294
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -71409,11 +71617,23 @@ PrefabInstance:
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
+      propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1022254279}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
+      propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 1022254279}
+    - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
+      propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
@@ -71423,6 +71643,10 @@ PrefabInstance:
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: SetPlayerVolume
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
+      propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: FadeMixerGroup
       objectReference: {fileID: 0}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: MainMenuToGame.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -71441,7 +71665,15 @@ PrefabInstance:
       value: AudioLayering, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
+      propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: AudioLayering, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_FloatArgument
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
+      propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_FloatArgument
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
@@ -71454,6 +71686,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
       propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
+      propertyPath: GameStart.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 1015995392291554905, guid: fcc487626b9275d42895993398c80b6a, type: 3}
@@ -82100,6 +82336,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6f9c685fb661e19468a52bf0c79fface, type: 3}
+--- !u!82 &1784750235 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 7968787652276967196, guid: 9756d99dccdb447928e72753e9fb4446, type: 3}
+  m_PrefabInstance: {fileID: 615659244}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1785154964 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2817314695029679106, guid: d185297211849094c9e8c48089a81281, type: 3}
@@ -100251,7 +100492,7 @@ PrefabInstance:
       objectReference: {fileID: 148616692}
     - target: {fileID: 778268004761609835, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: useDebugSpawn
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 778268004761609835, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: airAcceleration

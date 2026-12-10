@@ -139,6 +139,20 @@ public class AudioLayering : MonoBehaviour
         mainMixer.SetFloat("PlayerVolume", Mathf.Log10(targetVolume) * 20);
     }
 
+    // used for unity events
+    //
+    public void FadeMixerGroup(string argString) {
+        string[] args = argString.Split(',');
+        if (args.Length != 3) {
+            Debug.Log("Error: There are more or less than 3 arguments");
+            return;
+        }
+        string exposedParam = args[0];
+        float duration = float.Parse(args[1]);
+        float targetVolume = float.Parse(args[2]);
+        StartCoroutine(StartFade(exposedParam, duration, targetVolume));
+    }
+
     // adapted from https://johnleonardfrench.music/how-to-fade-audio-in-unity-i-tested-every-method-this-ones-the-best/
     public IEnumerator StartFade(string exposedParam, float duration, float targetVolume)
     {
