@@ -53,7 +53,6 @@ public class AudioLayering : MonoBehaviour
     {
         if (mainMixer != null)
         {
-            mainMixer.SetFloat("EnvironmentVolume", -80f);
             mainMixer.SetFloat("CutsceneMusicVolume", -80f);
             mainMixer.SetFloat("NormalMusicVolume", -80f);
             mainMixer.SetFloat("PlayerVolume", -80f);
