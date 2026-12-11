@@ -14,6 +14,7 @@ public class PlayerDrowning : MonoBehaviour
     [SerializeField] private float timeToDrown = 2.0f;
 
     [SerializeField] private float requiredDepthForDeath = 8f;
+    [SerializeField] private SplashEffect splashEffect;
     [SerializeField] private LayerMask groundLayerMask;
 
     [SerializeField] private Volume waterPostProcess;
@@ -79,6 +80,7 @@ public class PlayerDrowning : MonoBehaviour
 
             if (!hasGroundBelow)
             {
+                splashEffect.splash();
                 Die();
                 return;
             }
