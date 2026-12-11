@@ -19533,7 +19533,7 @@ MonoBehaviour:
   delayBetweenPanels: 0.8
   continuePrompt: {fileID: 987564662}
   continuePromptDelay: 1
-  skipIntroForDebug: 0
+  skipIntroForDebug: 1
 --- !u!1001 &446103252
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -58258,7 +58258,7 @@ PrefabInstance:
       objectReference: {fileID: 35022155}
     - target: {fileID: 4633079108172786688, guid: 211e6f6bf9daae24e963a9b1260b81a4, type: 3}
       propertyPath: rawAudio.Array.size
-      value: 81
+      value: 83
       objectReference: {fileID: 0}
     - target: {fileID: 4633079108172786688, guid: 211e6f6bf9daae24e963a9b1260b81a4, type: 3}
       propertyPath: choiceButtonContainer
@@ -58592,6 +58592,14 @@ PrefabInstance:
       propertyPath: rawAudio.Array.data[80]
       value: 
       objectReference: {fileID: 8300000, guid: 224d0ba8ebf1f4ef197c5d71f8521268, type: 3}
+    - target: {fileID: 4633079108172786688, guid: 211e6f6bf9daae24e963a9b1260b81a4, type: 3}
+      propertyPath: rawAudio.Array.data[81]
+      value: 
+      objectReference: {fileID: 8300000, guid: 3f1cdc0810a964162b3a55f608e3d425, type: 3}
+    - target: {fileID: 4633079108172786688, guid: 211e6f6bf9daae24e963a9b1260b81a4, type: 3}
+      propertyPath: rawAudio.Array.data[82]
+      value: 
+      objectReference: {fileID: 8300000, guid: 4c7aac24775674aa5918915b07760d99, type: 3}
     - target: {fileID: 4633079108172786688, guid: 211e6f6bf9daae24e963a9b1260b81a4, type: 3}
       propertyPath: rawDialogues.Array.size
       value: 21
@@ -100248,7 +100256,7 @@ PrefabInstance:
       objectReference: {fileID: 148616692}
     - target: {fileID: 778268004761609835, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: useDebugSpawn
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 778268004761609835, guid: 078ccd3fc2a8cc542b0ea6c51848db17, type: 3}
       propertyPath: airAcceleration
