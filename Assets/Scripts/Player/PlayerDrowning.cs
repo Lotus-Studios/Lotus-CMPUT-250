@@ -80,7 +80,8 @@ public class PlayerDrowning : MonoBehaviour
 
             if (!wasUnderWater)
             {
-                splashEffect.transform.localScale = hasGroundBelow ? Vector3.one * 0.4f : Vector3.one;
+                splashEffect.transform.position = new Vector3(playerController.transform.position.x, water.transform.position.y, playerController.transform.position.z);
+                splashEffect.transform.localScale = hasGroundBelow ? Vector3.one * 0.4f : Vector3.one * 0.55f;
                 splashEffect.splash();
                 wasUnderWater = true;
             }

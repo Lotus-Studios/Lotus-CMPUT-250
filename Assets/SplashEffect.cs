@@ -9,13 +9,18 @@ public class SplashEffect : MonoBehaviour
 
     [SerializeField] Transform splashPos;
 
-    void Update()
+    void Start()
     {
-        transform.position = new Vector3(splashPos.position.x, water.transform.position.y, splashPos.position.z);
+        transform.SetParent(null);
     }
 
     public void splash()
     {
+        if (splashPos != null && water != null)
+        {
+            transform.position = new Vector3(splashPos.position.x, water.transform.position.y, splashPos.position.z);
+        }
+
         Debug.Log("splash!!!");
         anim.Play("Splash");
     }
