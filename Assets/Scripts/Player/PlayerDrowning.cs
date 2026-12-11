@@ -21,7 +21,7 @@ public class PlayerDrowning : MonoBehaviour
     [SerializeField] private float waterPostProcessLerpSpeed = 0.3f;
 
     private float drownTimer;
-    // private bool wasUnderWater;
+    private bool wasUnderWater;
     private bool isDying = false;
 
     
@@ -78,9 +78,15 @@ public class PlayerDrowning : MonoBehaviour
             // checks if the player is within X units of ground, if not then die otherwise they can fall and land on it.
             bool hasGroundBelow = playerController.IsGrounded || Physics.SphereCast(topOfHead. position, 0.35f,Vector3.down, out _, requiredDepthForDeath, groundLayerMask, QueryTriggerInteraction.Ignore);
 
+            if (!wasUnderWater)
+            {
+                splashEffect.transform.localScale = hasGroundBelow ? Vector3.one * 0.4f : Vector3.one;
+                splashEffect.splash();
+                wasUnderWater = true;
+            }
+
             if (!hasGroundBelow)
             {
-                splashEffect.splash();
                 Die();
                 return;
             }
@@ -108,6 +114,7 @@ public class PlayerDrowning : MonoBehaviour
             waterPostProcess.weight = Mathf.Lerp(waterPostProcess.weight, 0.0f, waterPostProcessLerpSpeed * Time.deltaTime);
 
             drownTimer = timeToDrown;
+            wasUnderWater = false;
         }
     }
 
