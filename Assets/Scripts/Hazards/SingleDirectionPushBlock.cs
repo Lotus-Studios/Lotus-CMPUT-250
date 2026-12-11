@@ -47,6 +47,12 @@ public class SingleDirectionPushBlock : MonoBehaviour
         ResetBlock();
     }
 
+    // this runs before onTriggerStay so it should fix it
+    private void FixedUpdate()
+    {
+        playerOnBlock = null;
+    }
+
     void Update()
     {
         stateTimer += Time.deltaTime;
