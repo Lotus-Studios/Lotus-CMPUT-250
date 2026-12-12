@@ -43828,6 +43828,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RisingWater
       objectReference: {fileID: 0}
+    - target: {fileID: 8796842922328476939, guid: 2eb10a4641888174ea67160f41c83b67, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8928826976418281814, guid: 2eb10a4641888174ea67160f41c83b67, type: 3}
       propertyPath: m_LocalScale.x
       value: 2
@@ -67418,7 +67422,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8802912056246811757, guid: 6e884047ff3b9514aaac5b9066193de2, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
