@@ -12,6 +12,10 @@ public class AudioController : MonoBehaviour
     public AudioSource UISource;
     public AudioSource platformAudioSourceObject;
 
+    [Header("Dialogue Volumes")]
+    [SerializeField] private float seedlinVolume = 0.5f;
+    [SerializeField] private float guruVolume = 0.5f;
+
     [Header("Player SFX")]
     public AudioClip jumpSound;
     public AudioClip flutterSound;
@@ -162,7 +166,15 @@ public class AudioController : MonoBehaviour
     public void PlayDialogueAudio(AudioClip clip)
     {
         dialogueSource.clip = clip;
-        dialogueSource.volume = 0.4f;
+
+        // assumes seedlin sound names start with "s", else it is lotus
+        char firstChar = clip.name[0];
+        if (firstChar == 's') {
+            dialogueSource.volume = Mathf.Clamp(seedlinVolume, 0,1f);
+        } else {
+            dialogueSource.volume = Mathf.Clamp(guruVolume,0,1f);
+        }
+
         dialogueSource.Play();
     }
     public void StopAllAudio()
