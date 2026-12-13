@@ -5,9 +5,10 @@ using UnityEngine.Events;
 
 public class EndingPool : MonoBehaviour
 {
-    [SerializeField] private float inPoolWaitAlarm = 3f;
+    [SerializeField] private float inPoolWaitAlarm = 1f;
     private bool playerInPool = false;
     private float currentPoolAlarm = 0f;
+    PlayerController playerController;
     public UnityEvent poolAlarm;
     // Start is called before the first frame update
     void Start()
@@ -18,8 +19,9 @@ public class EndingPool : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (playerInPool)
+        if (playerInPool && playerController != null)
         {
+
             currentPoolAlarm -= Time.deltaTime;
             if(currentPoolAlarm <= 0)
             {
@@ -37,11 +39,20 @@ public class EndingPool : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        playerInPool = true;
+        if (other.TryGetComponent<PlayerController>(out PlayerController player))
+        {
+            playerController = player;
+            playerInPool = true;
+            player.canJump = false;
+        }
     }
 
     void OnTriggerExit(Collider other)
     {
-        playerInPool = false;
+        if (other.TryGetComponent<PlayerController>(out PlayerController player))
+        {
+            playerInPool = false;
+            player.canJump = true;
+        }
     }
 }

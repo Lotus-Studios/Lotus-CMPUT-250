@@ -157,7 +157,7 @@ public class PlayerController : MonoBehaviour
     private float minGroundNormalY = 0.64f;
 
     public bool canMove = false;
-
+    public bool canJump = true;
     #region Events
     public UnityEvent playerTeleported;
     #endregion
@@ -241,7 +241,7 @@ public class PlayerController : MonoBehaviour
         }
 
         // Do a jump if coyote time and jump buffer timer is active
-        if (canMove && coyoteTimeCounter > 0f && jumpBufferCounter > 0f)
+        if (canMove && canJump && coyoteTimeCounter > 0f && jumpBufferCounter > 0f)
         {
             ExecuteJump(jumpForce);
         }
@@ -542,7 +542,7 @@ public class PlayerController : MonoBehaviour
     public void Jump()
     {
         if (!canMove) return;
-
+        if (!canJump) return;
         // So if player is close to ground then we buffer jump instead of flutterjump
         bool nearGround = Physics.SphereCast(transform.position, 0.3f, Vector3.down, out _, jumpBufferRayCast, groundLayer, QueryTriggerInteraction.Ignore);
 
