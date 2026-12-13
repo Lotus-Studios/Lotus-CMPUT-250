@@ -835,7 +835,7 @@ public class PlayerController : MonoBehaviour
 
         Collectible.ResetAllCollectibles(); //Static method to reset positions of collected collectibles
         if (orbitCamera != null) orbitCamera.ResetCamera();
-        canMove = true;
+        canMove = true; // enable or disable this to allow player to move EARLY (still fading in)
 
 
         playerTeleported.Invoke();

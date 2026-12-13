@@ -63,7 +63,7 @@ public class ScreenFadeToBlack : MonoBehaviour
     // Fade and resets the player, use for deaths and such
     public void FadeAndRespawn(PlayerController player, Vector3 targetPosition)
     {
-        if (currentState != FadeState.Idle) return;
+        if (currentState != FadeState.Idle && currentState != FadeState.FadingIn) return;
 
         savedPlayer = player;
         savedPosition = targetPosition;
