@@ -71,7 +71,7 @@ public class DialogueParser : MonoBehaviour
                 DialogueChoice newChoice = new DialogueChoice();
                 List<string> newChoiceData = str.Split(",").ToList<string>();
                 newChoice.nextDialogueID = newChoiceData[CHOICENEXTID];
-                newChoice.buttonText = newChoiceData[CHOICETEXT];
+                newChoice.buttonText = newChoiceData[CHOICETEXT].Replace("*", ",");
                 if(int.TryParse(newChoiceData[CHOICETALLY], out int ret)){
                     newChoice.tallyValue = ret;
                 }
