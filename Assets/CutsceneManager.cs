@@ -213,7 +213,7 @@ public class CutsceneManager : MonoBehaviour
         void reloadToMenu()
         {
             scrBlack.beginWaitOnBlack.RemoveListener(goodCam.deactivate);
-            GameManager.Instance.CreditsFinished.RemoveListener(reloadToMenu);
+            scrBlack.beginWaitOnBlack.RemoveListener(reloadToMenu);
             GameManager.Instance.ReloadScene(false);
         }
     }

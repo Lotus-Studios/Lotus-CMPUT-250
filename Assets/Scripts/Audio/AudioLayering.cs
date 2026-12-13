@@ -35,6 +35,10 @@ public class AudioLayering : MonoBehaviour
     private bool isExciting = false;
     private bool isUnderwater = false;
 
+    private Coroutine activeCutsceneRoutine;
+
+    private Dictionary<string, Coroutine> activeFades = new Dictionary<string, Coroutine>();
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -48,7 +52,7 @@ public class AudioLayering : MonoBehaviour
     private IEnumerator MuteLandingSound() 
     {
         yield return new WaitForSeconds(1f);
-        StartCoroutine(StartFade("PlayerVolume", 1f, 1));
+        TriggerFade("PlayerVolume", 1f, 1);
         yield break;
     }
 
@@ -60,8 +64,8 @@ public class AudioLayering : MonoBehaviour
             mainMixer.SetFloat("NormalMusicVolume", -80f);
             mainMixer.SetFloat("PlayerVolume", -80f);
 
-            StartCoroutine(StartFade("NormalMusicVolume", 2f, 1));
-            StartCoroutine(StartFade("DialogueVolume", 0.1f, 1));
+            TriggerFade("NormalMusicVolume", 2f, 1);
+            TriggerFade("DialogueVolume", 0.1f, 1);
             StartCoroutine(MuteLandingSound());
         }
 
@@ -153,7 +157,16 @@ public class AudioLayering : MonoBehaviour
         string exposedParam = args[0];
         float duration = float.Parse(args[1]);
         float targetVolume = float.Parse(args[2]);
-        StartCoroutine(StartFade(exposedParam, duration, targetVolume));
+        TriggerFade(exposedParam, duration, targetVolume);
+    }
+
+    private void TriggerFade(string exposedParam, float duration, float targetVolume)
+    {
+        if (activeFades.TryGetValue(exposedParam, out Coroutine runningFade) && runningFade != null)
+        {
+            StopCoroutine(runningFade);
+        }
+        activeFades[exposedParam] = StartCoroutine(StartFade(exposedParam, duration, targetVolume));
     }
 
     // adapted from https://johnleonardfrench.music/how-to-fade-audio-in-unity-i-tested-every-method-this-ones-the-best/
@@ -192,14 +205,27 @@ public class AudioLayering : MonoBehaviour
 
     public IEnumerator CutsceneRoutine(AudioClip clip, float cutsceneLength) 
     {
-        StartCoroutine(StartFade("DialogueVolume", 0.1f, 0));
-        StartCoroutine(StartFade("NormalMusicVolume", 0.5f, 0));
+        TriggerFade("DialogueVolume", 0.1f, 0);
+        TriggerFade("NormalMusicVolume", 0.5f, 0);
         cutsceneSource.clip = clip;
         cutsceneSource.Play();
         StartCoroutine(StartFade("CutsceneMusicVolume", 0.1f, 1));
         yield return new WaitForSeconds(clip.length);
         StartCoroutine(StartFade("CutsceneMusicVolume", 0.5f, 0));
         yield break;
+    }
+
+    public void StopCutsceneMusic()
+    {
+        if (activeCutsceneRoutine != null)
+        {
+            StopCoroutine(activeCutsceneRoutine);
+            activeCutsceneRoutine = null;
+        }
+
+        TriggerFade("CutsceneMusicVolume", 0.5f, 0);
+        TriggerFade("NormalMusicVolume", 1f, 1);
+        TriggerFade("DialogueVolume", 0.1f, 1);
     }
 
 }

@@ -62,7 +62,7 @@ public class GameManager : MonoBehaviour
        
         bool bypassMenu = mainMenuBypass || skipMainMenuOnce;
         skipMainMenuOnce = false;
-        creditsButtonEmergencyCooldown = 3f;
+        creditsButtonEmergencyCooldown = 0f;
         if(player != null)
         {
             player.playerTeleported.AddListener(OnPlayerTeleported);
@@ -290,7 +290,7 @@ public class GameManager : MonoBehaviour
 
         void onEnd()
         {
-            creditsButtonEmergencyCooldown = 3f;
+            creditsButtonEmergencyCooldown = 0f;
             fade.endBasicFade.RemoveListener(onEnd);
             MainMenuStart.Invoke();
         }
@@ -298,7 +298,15 @@ public class GameManager : MonoBehaviour
         fade.beginWaitOnBlack.AddListener(onBlack);
         fade.endBasicFade.AddListener(onEnd);
 
-        player.ResetToCurrentCheckpoint();
+        // player can move after credits on main menu otherwise
+        if (fromCredits)
+        {
+            fade.BasicFade();
+        }
+        else
+        {
+            player.ResetToCurrentCheckpoint();
+        }
     }
 
     public void PauseGame()
@@ -359,7 +367,7 @@ public class GameManager : MonoBehaviour
 
     public void ReloadScene(bool skipMainMenu = false)
     {
-        if(!ScreenFadeToBlack.Instance.IsIdle) return;
+        //if(!ScreenFadeToBlack.Instance.IsIdle) return;
         skipMainMenuOnce = skipMainMenu;
         ScreenFadeToBlack.startBlackOnLoad = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

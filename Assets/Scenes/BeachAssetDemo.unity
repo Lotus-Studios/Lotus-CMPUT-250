@@ -67615,6 +67615,10 @@ PrefabInstance:
       propertyPath: isEnabled
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3555696290932054097, guid: 6e884047ff3b9514aaac5b9066193de2, type: 3}
+      propertyPath: m_Navigation.m_SelectOnDown
+      value: 
+      objectReference: {fileID: 97025252}
     - target: {fileID: 3718230529410974086, guid: 6e884047ff3b9514aaac5b9066193de2, type: 3}
       propertyPath: m_Color.a
       value: 0.89411765
@@ -94560,7 +94564,7 @@ PrefabInstance:
     - target: {fileID: 6813710778196590798, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
       propertyPath: m_Navigation.m_SelectOnDown
       value: 
-      objectReference: {fileID: 1638527808}
+      objectReference: {fileID: 1495273211}
     - target: {fileID: 6813710778196590798, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
       propertyPath: m_Navigation.m_SelectOnLeft
       value: 
@@ -94724,15 +94728,15 @@ PrefabInstance:
     - target: {fileID: 7875167408872679904, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
       propertyPath: m_Navigation.m_SelectOnDown
       value: 
-      objectReference: {fileID: 298684168}
+      objectReference: {fileID: 1638527808}
     - target: {fileID: 7875167408872679904, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
       propertyPath: m_Navigation.m_SelectOnLeft
       value: 
-      objectReference: {fileID: 298684168}
+      objectReference: {fileID: 1638527808}
     - target: {fileID: 7875167408872679904, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
       propertyPath: m_Navigation.m_SelectOnRight
       value: 
-      objectReference: {fileID: 1321448046}
+      objectReference: {fileID: 97025252}
     - target: {fileID: 7875167408872679904, guid: 56c19dc3c85335944a7c52c96a85fc3c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
       value: 2
