@@ -10,7 +10,7 @@ public class VolumeSlider : MonoBehaviour
     //https://stackoverflow.com/questions/46529147/how-to-set-a-mixers-volume-to-a-sliders-volume-in-unity
 
     [SerializeField] AudioMixer mixerAsset;
-    [SerializeField] float minDecibels = -40;
+    [SerializeField] float minDecibels = -80;
     float fullDecibels = 0;
     
     [SerializeField] Slider slider;
@@ -40,7 +40,7 @@ public class VolumeSlider : MonoBehaviour
         // mixerAsset.SetFloat(targetAudioChannel, Mathf.Lerp(minDecibels, fullDecibels, sliderRawValue));
         if (sliderRawValue <= 0.05)
         {
-            mixerAsset.SetFloat(targetAudioChannel, -40);
+            mixerAsset.SetFloat(targetAudioChannel, -80);
             mutedXMark.SetActive(true);
             return;
         }
