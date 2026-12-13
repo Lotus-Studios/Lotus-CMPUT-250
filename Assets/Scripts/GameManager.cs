@@ -14,6 +14,7 @@ public class GameManager : MonoBehaviour
     public UnityEvent MainMenuToGame;
     public UnityEvent GameStart;
     public UnityEvent MainMenuStart;
+    public UnityEvent CreditsFinished;
 
     //Skip having the main menu on game start for debuggin purposes
     [SerializeField] private bool mainMenuBypass = false;
@@ -26,8 +27,13 @@ public class GameManager : MonoBehaviour
     public static bool skipMainMenuOnce = false;
     public static bool hasPlayedComic = false;
 
+    //Credits
+    [SerializeField] private GameObject creditsPrefab;
+    private GameObject creditsInstance;
+    [SerializeField] private Vector3 creditsOffset = new Vector3(0f, -1000f, 0f);
     private PlayerController player;
     private InputHandler inputHandler;
+    private Camera mainCamera;
     // Start is called before the first frame update
 
     void Awake()
@@ -212,37 +218,34 @@ public class GameManager : MonoBehaviour
     }
 
     //TODO: Finish this function
-    public void GoToCredits()
+    public void GoToCredits(bool goToMainMenu = true)
     {
-        GoToMainMenu();
-        // Debug.Log("Beginning GoToCredits");
-        // //Reference to fade class
-        // ScreenFadeToBlack fade = ScreenFadeToBlack.Instance;
+        var fade = ScreenFadeToBlack.Instance;
+        //creditsInstance = null;
 
-        // //behaviour when the screen is fully black
-        // void onBlack()
-        // {   
-        //     hideMainMenu();
-        //     setCursor(false);
-        //     setCursorLockState(CursorLockMode.Locked);
-        //     fade.beginWaitOnBlack.RemoveListener(onBlack); //self unsubcribe
-        // }
-        // //Behaviour when the animation is complete
-        // void onEnd()
-        // {
-        //     if(player != null) player.canMove = true;
-        //     if (hudCanvas != null) hudCanvas.gameObject.SetActive(true);
-        //     GameStart.Invoke();
-        //     fade.endBasicFade.RemoveListener(onEnd); //self unsubcribe
-        // }
-        // //Add both as listeners to their respective events in ScreenFadeToBlack
-        // ScreenFadeToBlack.Instance.beginWaitOnBlack.AddListener(onBlack);
-        // ScreenFadeToBlack.Instance.endBasicFade.AddListener(onEnd);
-        // //Call the function
-        // fade.BasicFade();
+
+        void onBlack()
+        {
+            mainCamera = Camera.main;
+            mainCamera.gameObject.SetActive(false);
+            hideMainMenu();
+            creditsInstance = Instantiate(creditsPrefab, creditsOffset, Quaternion.identity);
+            fade.beginWaitOnBlack.RemoveListener(onBlack);
+            creditsInstance.GetComponent<CreditsManager>().CreditsFinished.AddListener(onCreditsFinished);
+        }
+
+        void onCreditsFinished()
+        {
+            CreditsFinished?.Invoke();
+            if(goToMainMenu) GoToMainMenu(true);
+            //Dont need to remove listener bc the credits instance deletes itself
+        }
+
+        fade.beginWaitOnBlack.AddListener(onBlack);
+        fade.BasicFade();
     }
 
-    public void GoToMainMenu()
+    public void GoToMainMenu(bool fromCredits = false)
     {
         if(DialogueSystem.Instance.getIsActive()) return;
         Debug.Log("GoToMainMenu starting...");
@@ -256,6 +259,12 @@ public class GameManager : MonoBehaviour
         void onBlack()
         {
             if (hudCanvas != null) hudCanvas.gameObject.SetActive(false);
+
+            if (fromCredits)
+            {
+                Destroy(creditsInstance);
+                mainCamera.gameObject.SetActive(true);
+            } 
             hideGameMenu();
             showMainMenu();
             setCursor(true);

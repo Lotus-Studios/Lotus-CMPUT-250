@@ -201,12 +201,19 @@ public class CutsceneManager : MonoBehaviour
 
     private void transitionToCredits()
     {
-        scrBlack.beginWaitOnBlack.AddListener(reloadToMenu);
-        scrBlack.BasicFade();
-
+        scrBlack.beginWaitOnBlack.AddListener(goodCam.deactivate);
+        GameManager.Instance.GoToCredits(false);
+        GameManager.Instance.CreditsFinished.AddListener(creditsFinished);
+        void creditsFinished()
+        {
+            GameManager.Instance.CreditsFinished.RemoveListener(creditsFinished);
+            scrBlack.beginWaitOnBlack.AddListener(reloadToMenu);
+            scrBlack.BasicFade();
+        }
         void reloadToMenu()
         {
-            scrBlack.beginWaitOnBlack.RemoveListener(reloadToMenu);
+            scrBlack.beginWaitOnBlack.RemoveListener(goodCam.deactivate);
+            GameManager.Instance.CreditsFinished.RemoveListener(reloadToMenu);
             GameManager.Instance.ReloadScene(false);
         }
     }
