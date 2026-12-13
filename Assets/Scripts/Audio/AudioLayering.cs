@@ -26,6 +26,9 @@ public class AudioLayering : MonoBehaviour
     public AudioClip goodEndingMusic;
     public AudioClip badEndingMusic;
 
+    [Header("Audio Clips (Credits)")]
+    public AudioClip creditsMusic;
+
     [Header("Settings")]
     public float fadeSpeed = 0.5f;
 
@@ -179,6 +182,12 @@ public class AudioLayering : MonoBehaviour
     public void PlayBadEndingMusic(float cutsceneLength) 
     {
         StartCoroutine(CutsceneRoutine(badEndingMusic, 16.5f));
+    }
+
+    //Used by the game manager to play the credits music
+    public void PlayCreditsMusic(float cutsceneLength) 
+    {
+        StartCoroutine(CutsceneRoutine(creditsMusic, 42.35f));
     }
 
     public IEnumerator CutsceneRoutine(AudioClip clip, float cutsceneLength) 

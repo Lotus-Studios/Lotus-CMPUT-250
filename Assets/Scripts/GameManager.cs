@@ -217,10 +217,11 @@ public class GameManager : MonoBehaviour
         fade.BasicFade();
     }
 
-    //TODO: Finish this function
+  
     public void GoToCredits(bool goToMainMenu = true)
     {
         var fade = ScreenFadeToBlack.Instance;
+        //AudioLayering.Instance.StartFade("NormalMusicVolume", 0.5f, 0);
         //creditsInstance = null;
 
 
@@ -231,6 +232,9 @@ public class GameManager : MonoBehaviour
             hideMainMenu();
             creditsInstance = Instantiate(creditsPrefab, creditsOffset, Quaternion.identity);
             fade.beginWaitOnBlack.RemoveListener(onBlack);
+
+            AudioLayering.Instance.PlayCreditsMusic(0);
+
             creditsInstance.GetComponent<CreditsManager>().CreditsFinished.AddListener(onCreditsFinished);
         }
 
@@ -247,11 +251,12 @@ public class GameManager : MonoBehaviour
 
     public void GoToMainMenu(bool fromCredits = false)
     {
+        
         if(DialogueSystem.Instance.getIsActive()) return;
         Debug.Log("GoToMainMenu starting...");
 
         //Time.timeScale = 1f; 
-
+        hideGameMenu();
         ScreenFadeToBlack fade = ScreenFadeToBlack.Instance;
 
         if(player != null) player.canMove = false;
@@ -265,11 +270,13 @@ public class GameManager : MonoBehaviour
                 Destroy(creditsInstance);
                 mainCamera.gameObject.SetActive(true);
             } 
-            hideGameMenu();
+            
             showMainMenu();
             setCursor(true);
             setCursorLockState(CursorLockMode.None);
             fade.beginWaitOnBlack.RemoveListener(onBlack);
+            AudioLayering.Instance.FadeToChill();
+
         }
 
         void onEnd()
