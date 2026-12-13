@@ -34,6 +34,8 @@ public class GameManager : MonoBehaviour
     private PlayerController player;
     private InputHandler inputHandler;
     private Camera mainCamera;
+    private bool doingCredits;
+    private float creditsButtonEmergencyCooldown; //Work around for not knowing when a fade in / out coroutine ends
     // Start is called before the first frame update
 
     void Awake()
@@ -60,7 +62,7 @@ public class GameManager : MonoBehaviour
        
         bool bypassMenu = mainMenuBypass || skipMainMenuOnce;
         skipMainMenuOnce = false;
-
+        creditsButtonEmergencyCooldown = 3f;
         if(player != null)
         {
             player.playerTeleported.AddListener(OnPlayerTeleported);
@@ -86,6 +88,7 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log($"Game manager couldn't find playerController! Found player as {GameObject.FindGameObjectWithTag("Player").name}");
         }
+        //normalMusicFadeIn = StartCoroutine(AudioLayering.Instance.StartFade("NormalMusicVolume", 2f, 1));
     }
 
     private void OnDestroy()
@@ -186,6 +189,7 @@ public class GameManager : MonoBehaviour
                 EventSystem.current.SetSelectedGameObject(firstMainMenuButton);
             }
         }
+        creditsButtonEmergencyCooldown -= Time.deltaTime;
     }
 
     public void GoToGame()
@@ -193,6 +197,8 @@ public class GameManager : MonoBehaviour
         Debug.Log("Beginning GoToGame");
         //Reference to fade class
         ScreenFadeToBlack fade = ScreenFadeToBlack.Instance;
+
+        if(!fade.IsIdle) return;
 
         //behaviour when the screen is fully black
         void onBlack()
@@ -221,6 +227,8 @@ public class GameManager : MonoBehaviour
     public void GoToCredits(bool goToMainMenu = true)
     {
         var fade = ScreenFadeToBlack.Instance;
+        if(!fade.IsIdle || doingCredits || creditsButtonEmergencyCooldown > 0f) return;
+        doingCredits = true;
         //AudioLayering.Instance.StartFade("NormalMusicVolume", 0.5f, 0);
         //creditsInstance = null;
 
@@ -241,6 +249,7 @@ public class GameManager : MonoBehaviour
         void onCreditsFinished()
         {
             CreditsFinished?.Invoke();
+            doingCredits = false;
             if(goToMainMenu) GoToMainMenu(true);
             //Dont need to remove listener bc the credits instance deletes itself
         }
@@ -281,6 +290,7 @@ public class GameManager : MonoBehaviour
 
         void onEnd()
         {
+            creditsButtonEmergencyCooldown = 3f;
             fade.endBasicFade.RemoveListener(onEnd);
             MainMenuStart.Invoke();
         }
@@ -349,6 +359,7 @@ public class GameManager : MonoBehaviour
 
     public void ReloadScene(bool skipMainMenu = false)
     {
+        if(!ScreenFadeToBlack.Instance.IsIdle) return;
         skipMainMenuOnce = skipMainMenu;
         ScreenFadeToBlack.startBlackOnLoad = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

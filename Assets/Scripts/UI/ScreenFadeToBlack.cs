@@ -39,6 +39,7 @@ public class ScreenFadeToBlack : MonoBehaviour
     public UnityEvent beginWaitOnBlack;
     public bool IsScreenBlack => currentState == FadeState.WaitingOnBlack;
     public bool IsRespawning => currentPurpose == FadePurpose.RespawnPlayer;
+    public bool IsIdle => currentState == FadeState.Idle;
 
     private void Awake()
     {
