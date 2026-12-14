@@ -121,6 +121,8 @@ public class GameManager : MonoBehaviour
 
     public void resetGame()
     {
+        hasPlayedComic = false;
+
         ScreenFadeToBlack fade = ScreenFadeToBlack.Instance;
         if (fade != null)
         {
