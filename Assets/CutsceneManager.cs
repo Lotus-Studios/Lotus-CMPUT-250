@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Playables;
 using UnityEngine.Splines;
+using TMPro;
 
 
 public class CutsceneManager : MonoBehaviour
@@ -24,6 +25,8 @@ public class CutsceneManager : MonoBehaviour
     [SerializeField] private EndingPool pool;
     [SerializeField] private TextAsset goodEndingPoolDialogue;
     [SerializeField] private TextAsset badEndingPoolDialogue;
+    //[SerializeField] private TextMeshProUGUI FinalText;
+    [SerializeField] private ChoiceResponsePopup cPop;
 
     //Used to hide the player rudimentarily
     private SpriteRenderer playerSprite;
@@ -75,6 +78,7 @@ public class CutsceneManager : MonoBehaviour
 
     void LateUpdate()
     {
+        var finalText = (DialogueSystem.Instance.hasGoodEnding()) ? "You found the truth to bloom!" : "Room to grow?";
         if (lotusling)
         {
             //Debug.Log("Before: " + lotusling.transform.localRotation);
@@ -132,6 +136,8 @@ public class CutsceneManager : MonoBehaviour
             goodCam.activate();
             scrBlack.beginWaitOnBlack.RemoveListener(startCameraOrbit);
             lotusBloomAnimationHandler.SetActive(true);
+            cPop.setText("You found the truth to bloom!");
+            cPop.activate();
             lotusBloomAnimationHandler.GetComponentInChildren<EndingTriggerZone>().finishedAnimation.AddListener(transitionToCredits);
         }
     }
@@ -149,7 +155,8 @@ public class CutsceneManager : MonoBehaviour
         {
             scrBlack.beginWaitOnBlack.RemoveListener(startDrownAnim);
             Debug.Log("Starting animation");
-
+            cPop.setText("Room to grow?");
+            cPop.activate();
             player.canMove = false;
             playerSprite.enabled = false;
 
